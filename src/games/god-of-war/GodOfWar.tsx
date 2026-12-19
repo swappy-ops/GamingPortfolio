@@ -16,7 +16,7 @@ import {
 import "./god-of-war.css";
 
 /**
- * GOD OF WAR — the Norse pause menu: black ink field with falling ash,
+ * GOD OF WAR · the Norse pause menu: black ink field with falling ash,
  * vertical rune tabs, a runic skill tree whose branches are the archive's
  * skill groups, a realms map whose constellations are project categories,
  * and slow letter-spaced reveals. All art original.
@@ -69,7 +69,7 @@ export function GodOfWarGame({ onExit }: { onExit: () => void }) {
 
   return (
     <GameFrame theme="god-of-war" label="God of War pause menu" exitText="ESC · OPTIONS" onExit={onExit}>
-      <div className="gw-ink" aria-hidden="true">
+      <div className="gw-ink" data-par="3" aria-hidden="true">
         <div className="gw-mist m1" />
         <div className="gw-mist m2" />
         <div className="gw-ash">
@@ -114,13 +114,13 @@ export function GodOfWarGame({ onExit }: { onExit: () => void }) {
               <p className="gw-alias">KNOWN TO BARDS AS “{PERSONAL.alias.toUpperCase()}” · OF {PERSONAL.location.toUpperCase()}</p>
               <p className="gw-lore">{PERSONAL.headline}</p>
               <div className="gw-meter">
-                <span>RECORDED WORKS — {PROJECTS.length}</span>
+                <span>RECORDED WORKS · {PROJECTS.length}</span>
                 <div className="gw-meter-bar">
                   <i style={{ width: "100%" }} />
                 </div>
               </div>
               <div className="gw-meter">
-                <span>TOOLS CARRIED — {SKILLS.flatMap((g) => g.items).length}</span>
+                <span>TOOLS CARRIED · {SKILLS.flatMap((g) => g.items).length}</span>
                 <div className="gw-meter-bar cold">
                   <i style={{ width: "100%" }} />
                 </div>
@@ -151,7 +151,7 @@ export function GodOfWarGame({ onExit }: { onExit: () => void }) {
             </svg>
             <div className="gw-moves">
               <div className="gw-moves-head">
-                {SKILLS[branch].label.toUpperCase()} — {SKILLS[branch].items.length} techniques
+                {SKILLS[branch].label.toUpperCase()} · {SKILLS[branch].items.length} techniques
               </div>
               <div className="gw-chips stg" key={branch}>
                 {SKILLS[branch].items.map((it) => (

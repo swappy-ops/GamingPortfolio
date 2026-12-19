@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Landing } from "./selector/Landing";
+import { Selector } from "./selector/Selector";
 import { GAMES, type GameId } from "./games/registry";
+import { sfx } from "./components/sound";
 
 type Route = "landing" | GameId;
 
@@ -19,7 +20,10 @@ export default function App() {
     // App-level exit: ESC returns to the selector unless a game consumed the
     // key first (game handlers run in the capture phase to close panels).
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && route !== "landing") go("landing");
+      if (e.key === "Escape" && route !== "landing") {
+        sfx.back();
+        go("landing");
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -37,7 +41,7 @@ export default function App() {
 
   const exit = () => go("landing");
 
-  if (route === "landing") return <Landing onEnter={go} />;
+  if (route === "landing") return <Selector onEnter={go} />;
 
   const Game = GAMES.find((g) => g.id === route)!.component;
   return <Game onExit={exit} />;

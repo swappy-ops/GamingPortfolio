@@ -15,7 +15,7 @@ import {
 import "./cyberpunk.css";
 
 /**
- * CYBERPUNK 2077 — the pause-menu: left slanted tab tags, character
+ * CYBERPUNK 2077 · the pause-menu: left slanted tab tags, character
  * attributes as a hex-diagram whose values are literally the number of
  * recorded tools per skill group, cyberware chips, gigs with status, a
  * braindance-style detail overlay and an NCPD-style news ticker built
@@ -79,7 +79,7 @@ export function CyberpunkGame({ onExit }: { onExit: () => void }) {
       exitText="ESC"
       onExit={onExit}
     >
-      <div className="cp-city" aria-hidden="true">
+      <div className="cp-city" data-par="3" aria-hidden="true">
         <i className="glow red" />
         <i className="glow cyan" />
         <div className="cp-grid" />
@@ -96,7 +96,7 @@ export function CyberpunkGame({ onExit }: { onExit: () => void }) {
           <div className="cp-news-track">
             {[...TIMELINE, ...TIMELINE].map((t, i) => (
               <span key={i}>
-                <em>{t.date.toUpperCase()}</em> {t.title.toUpperCase()} — {t.kind.toUpperCase()}
+                <em>{t.date.toUpperCase()}</em> {t.title.toUpperCase()} · {t.kind.toUpperCase()}
               </span>
             ))}
           </div>
@@ -168,7 +168,7 @@ export function CyberpunkGame({ onExit }: { onExit: () => void }) {
               <div>
                 <h3 data-text={PERSONAL.alias.toUpperCase()}>{PERSONAL.alias.toUpperCase()}</h3>
                 <p>{PERSONAL.headline}</p>
-                <span className="cp-chip">NETRUNNER CLASS — SELF-BUILT</span>
+                <span className="cp-chip">NETRUNNER CLASS · SELF-BUILT</span>
               </div>
             </div>
           </div>

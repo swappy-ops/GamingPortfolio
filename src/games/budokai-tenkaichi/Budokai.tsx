@@ -12,7 +12,7 @@ import {
 import "./budokai.css";
 
 /**
- * BUDOKAI TENKAICHI 3 — the character select: a carousel of fighters whose
+ * BUDOKAI TENKAICHI 3 · the character select: a carousel of fighters whose
  * stats are literally record counts, an aura that flares on the chosen
  * card, slam-in italic names, speed-line energy backdrop and a battle
  * record screen of the archive's projects. Nothing powered-up is invented.
@@ -103,7 +103,7 @@ export function BudokaiGame({ onExit }: { onExit: () => void }) {
 
   return (
     <GameFrame theme="budokai-tenkaichi" label="Budokai Tenkaichi character select" exitText="ESC · EXIT" onExit={onExit}>
-      <div className="bt-energy" aria-hidden="true">
+      <div className="bt-energy" data-par="3" aria-hidden="true">
         <div className="bt-rays" />
         <div className="bt-floor" />
         <div className="bt-velvet" />
@@ -111,7 +111,7 @@ export function BudokaiGame({ onExit }: { onExit: () => void }) {
 
       <h2 className="bt-banner">
         <span className="bt-kicker">SELECT YOUR FIGHTER</span>
-        DISCIPLINE CLASH — TENKAICHI EDITION
+        DISCIPLINE CLASH · TENKAICHI EDITION
       </h2>
 
       {/* carousel */}
@@ -154,7 +154,7 @@ export function BudokaiGame({ onExit }: { onExit: () => void }) {
         <p className="bt-desc">{f.detail}</p>
         <div className="bt-vitals">
           <span><label>RECORDED ENTRIES</label><i>{f.power}</i></span>
-          <span><label>RANK BASIS</label><i>ARCHIVE COUNT — NO INVENTED POWER LEVELS</i></span>
+          <span><label>RANK BASIS</label><i>ARCHIVE COUNT · NO INVENTED POWER LEVELS</i></span>
           <span><label>BATTLE RECORD</label><i>PRESS B</i></span>
         </div>
       </div>
@@ -170,7 +170,7 @@ export function BudokaiGame({ onExit }: { onExit: () => void }) {
           <p>
             “{selected.detail}”
             <br />
-            <em>— every number above came straight from the archive. ENTER to close.</em>
+            <em>· every number above came straight from the archive. ENTER to close.</em>
           </p>
         </div>
       ) : null}
@@ -179,7 +179,7 @@ export function BudokaiGame({ onExit }: { onExit: () => void }) {
       {records ? (
         <div className="bt-records">
           <div className="bt-records-head">
-            BATTLE RECORD — {PROJECTS.length} MATCHES · {WRITING.length} EXHIBITION ROUNDS (WRITING)
+            BATTLE RECORD · {PROJECTS.length} MATCHES · {WRITING.length} EXHIBITION ROUNDS (WRITING)
           </div>
           <ul>
             {PROJECTS.map((p, i) => (

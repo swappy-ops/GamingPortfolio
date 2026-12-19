@@ -16,7 +16,7 @@ import {
 import "./skyrim.css";
 
 /**
- * SKYRIM — the game's movement menu, rebuilt as a full HUD: layered ridge
+ * SKYRIM · the game's movement menu, rebuilt as a full HUD: layered ridge
  * skybox with parallax, drifting fog, snowfall, the curved health/stamina/
  * magicka gauge over a compass ribbon, left tab rail, "LOCATION DISCOVERED"
  * toasts and the iconic quit-confirmation dialog.
@@ -33,11 +33,11 @@ type SkRow = {
 };
 
 const TABS: { key: Tab; flavor: string }[] = [
-  { key: "INVENTORY", flavor: "TOOL PURSUIT — things carried from the working road" },
-  { key: "MAGIC", flavor: "DISCIPLINE — powers learned, none invented" },
-  { key: "QUESTS", flavor: "QUEST LOG — the archive's recorded labours" },
-  { key: "JOURNAL", flavor: "JOURNAL — chronicle of the Last Dragonborn of Noida" },
-  { key: "SYSTEM", flavor: "SYSTEM — who walks this road" },
+  { key: "INVENTORY", flavor: "TOOL PURSUIT · things carried from the working road" },
+  { key: "MAGIC", flavor: "DISCIPLINE · powers learned, none invented" },
+  { key: "QUESTS", flavor: "QUEST LOG · the archive's recorded labours" },
+  { key: "JOURNAL", flavor: "JOURNAL · chronicle of the Last Dragonborn of Noida" },
+  { key: "SYSTEM", flavor: "SYSTEM · who walks this road" },
 ];
 
 export function SkyrimGame({ onExit }: { onExit: () => void }) {
@@ -161,7 +161,7 @@ export function SkyrimGame({ onExit }: { onExit: () => void }) {
       setSel(0);
       return true;
     }
-    if ((e.key === "Enter" || e.key === " ") && cur?.project) {
+    if ((e.key === "Enter" || e.key === " " || e.key.toLowerCase() === "e") && cur?.project) {
       setOpen(cur.project);
       return true;
     }
@@ -270,7 +270,7 @@ export function SkyrimGame({ onExit }: { onExit: () => void }) {
         ) : null}
         {t === "QUESTS" ? (
           <p className="sk-aside">
-            The holds of this province: {CATEGORIES.join(" · ")}. Nothing is invented here — the
+            The holds of this province: {CATEGORIES.join(" · ")}. Nothing is invented here · the
             Greybeards only shout what the archive recorded.
           </p>
         ) : null}
@@ -286,7 +286,7 @@ export function SkyrimGame({ onExit }: { onExit: () => void }) {
           ) : (
             <>
               <span className="sk-toast-kicker">{t}</span>
-              <span className="sk-toast-main">{toast.split(" — ")[0]}</span>
+              <span className="sk-toast-main">{toast.split(" · ")[0]}</span>
             </>
           )}
         </div>

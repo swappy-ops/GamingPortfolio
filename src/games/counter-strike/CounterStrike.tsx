@@ -6,7 +6,7 @@ import { PROJECTS, SKILLS, TIMELINE, type SharedProject } from "../../data/portf
 import "./counter-strike.css";
 
 /**
- * COUNTER-STRIKE — the round HUD: radar with sweep, HP/armor over real
+ * COUNTER-STRIKE · the round HUD: radar with sweep, HP/armor over real
  * record counts (nothing fabricated), ammo-indexed project counter, a
  * kill-feed of timeline events, the TAB scoreboard and the buy menu where
  * skill groups are loadout categories.
@@ -71,7 +71,7 @@ export function CounterStrikeGame({ onExit }: { onExit: () => void }) {
 
   return (
     <GameFrame theme="counter-strike" label="Counter-Strike HUD and buy menu" exitText="ESC · EXIT" onExit={onExit}>
-      <div className="cs-dust" aria-hidden="true">
+      <div className="cs-dust" data-par="3" aria-hidden="true">
         <div className="cs-floor" />
         <div className="cs-wall" />
         <div className="cs-light" />
@@ -88,7 +88,7 @@ export function CounterStrikeGame({ onExit }: { onExit: () => void }) {
           <b className="me" />
           <b className="tm t1" /><b className="tm t2" />
         </div>
-        <span className="cs-radar-label">BOMBSITE A — {SKILLS[cat].label.toUpperCase()}</span>
+        <span className="cs-radar-label">BOMBSITE A · {SKILLS[cat].label.toUpperCase()}</span>
       </div>
 
       {/* kill feed */}
@@ -127,7 +127,7 @@ export function CounterStrikeGame({ onExit }: { onExit: () => void }) {
           <i style={{ width: `${((PROJECTS.length - proposals) / Math.max(PROJECTS.length, 1)) * 100}%` }} />
           <b>{PROJECTS.length - proposals}</b>
         </div>
-        <span className="cs-hplabel">HP — VERIFIED RECORDS · AP — NON-PROPOSAL RECORDS</span>
+        <span className="cs-hplabel">HP · VERIFIED RECORDS · AP · NON-PROPOSAL RECORDS</span>
       </div>
       <div className="cs-weapon">
         <b>
@@ -171,7 +171,7 @@ export function CounterStrikeGame({ onExit }: { onExit: () => void }) {
       ) : (
         <div className="cs-score-table">
           <div className="cs-buy-head">
-            SCOREBOARD — FULL SERVER LIST
+            SCOREBOARD · FULL SERVER LIST
             <span>TAB BUY · ↑↓ MOVE · ENTER INSPECT</span>
           </div>
           <table>

@@ -16,7 +16,7 @@ import {
 import "./kingdom-come.css";
 
 /**
- * KINGDOM COME: DELIVERANCE — Henry's inventory desk: ribbon compass with
+ * KINGDOM COME: DELIVERANCE · Henry's inventory desk: ribbon compass with
  * the archive's own hour, candle-lit parchment journal pages that turn as
  * you switch books, an alchemy bench of tinctures per skill group, and a
  * save screen of recorded deeds. All original CSS illumination.
@@ -79,7 +79,7 @@ export function KingdomComeGame({ onExit }: { onExit: () => void }) {
 
   return (
     <GameFrame theme="kingdom-come" label="Kingdom Come inventory and journal" exitText="ESC · LOWER LIGHT" onExit={onExit}>
-      <div className="kc-room" aria-hidden="true">
+      <div className="kc-room" data-par="3" aria-hidden="true">
         <div className="kc-candle glow" />
         <div className="kc-flicker" />
       </div>

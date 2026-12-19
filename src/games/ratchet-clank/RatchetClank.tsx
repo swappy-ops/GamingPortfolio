@@ -6,7 +6,7 @@ import { PROJECTS, SKILLS, type SharedProject } from "../../data/portfolio";
 import "./ratchet-clank.css";
 
 /**
- * RATCHET & CLANK — the gadget vendor: bolt counter, bouncing chrome tool
+ * RATCHET & CLANK · the gadget vendor: bolt counter, bouncing chrome tool
  * grid, comic mission cards tagged by "planet" (category), and Clank-style
  * advice strip. Springy overshoot everything. Original CSS toys.
  */
@@ -53,7 +53,7 @@ export function RatchetClankGame({ onExit }: { onExit: () => void }) {
 
   return (
     <GameFrame theme="ratchet-clank" label="Ratchet & Clank gadget vendor" exitText="ESC · LEAVE SHIP" onExit={onExit}>
-      <div className="rc-space" aria-hidden="true">
+      <div className="rc-space" data-par="3" aria-hidden="true">
         <i className="neb n1" /><i className="neb n2" />
         <span className="star s1" /><span className="star s2" /><span className="star s3" /><span className="star s4" />
       </div>
@@ -115,7 +115,7 @@ export function RatchetClankGame({ onExit }: { onExit: () => void }) {
             </div>
             <p className="rc-blurb">
               Listed in the archive’s working vocabulary under “{t.g}”.
-              {usedIn.length ? ` Mentioned on the job: ${usedIn[0].title}.` : " No job explicitly lists it — and we say so."}
+              {usedIn.length ? ` Mentioned on the job: ${usedIn[0].title}.` : " No job explicitly lists it · and we say so."}
             </p>
             <div className="rc-clank">
               <i aria-hidden="true" />
@@ -126,7 +126,7 @@ export function RatchetClankGame({ onExit }: { onExit: () => void }) {
 
         {/* missions */}
         <section className={`rc-panel rc-missions ${side === "missions" ? "focus" : ""}`}>
-          <div className="rc-panel-head">COMPLETED MISSIONS — ENTER TO DEBRIEF</div>
+          <div className="rc-panel-head">COMPLETED MISSIONS · ENTER TO DEBRIEF</div>
           <div className="rc-cards">
             {missions.map((p, i) => (
               <button

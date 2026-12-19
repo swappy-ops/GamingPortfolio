@@ -13,7 +13,7 @@ import {
 import "./pokemon.css";
 
 /**
- * POKÉMON — a full battle screen where wild PROJECTS appear: enemy info
+ * POKÉMON · a full battle screen where wild PROJECTS appear: enemy info
  * box with an animated HP-style integrity bar, a typewriter text box, the
  * four-option battle menu, a party of featured works, the PC box system by
  * category, and a bag of tool stacks. Sprites are original pixel shapes.
@@ -138,6 +138,10 @@ export function PokemonGame({ onExit }: { onExit: () => void }) {
       }
       return false;
     }
+    if (e.key === "r" || e.key === "R") {
+      onExit();
+      return true;
+    }
     if (e.key === "f" || e.key === "F" || (scene === "battle" && e.key === "Enter" && line === 0)) {
       setOpen(foe);
       return true;
@@ -184,8 +188,8 @@ export function PokemonGame({ onExit }: { onExit: () => void }) {
     if (scene === "box") {
       if (e.key === "ArrowLeft") { setBox((v) => move(v, -1, CATEGORIES.length)); return true; }
       if (e.key === "ArrowRight") { setBox((v) => move(v, 1, CATEGORIES.length)); return true; }
-      if (e.key === "ArrowUp") { setCursor((c) => move(c, -1, 30)); return true; }
-      if (e.key === "ArrowDown") { setCursor((c) => move(c, 1, 30)); return true; }
+      if (e.key === "ArrowUp") { setCursor((c) => move(c, -6, 30)); return true; }
+      if (e.key === "ArrowDown") { setCursor((c) => move(c, 6, 30)); return true; }
       if (e.key === "Enter") {
         const list = PROJECTS.filter((p) => p.category === CATEGORIES[box]);
         const p = list[cursor % Math.max(list.length, 1)];
@@ -201,7 +205,7 @@ export function PokemonGame({ onExit }: { onExit: () => void }) {
   return (
     <GameFrame theme="pokemon" label="Pokémon-style battle interface" exitText="R · RUN" onExit={onExit}>
       <div className="pk-field" aria-hidden="true">
-        <div className="pk-sky" />
+        <div className="pk-sky" data-par="3" />
         <div className="pk-grass far" />
         <div className="pk-grass near" />
         <div className="pk-platform enemy" />
@@ -285,7 +289,7 @@ export function PokemonGame({ onExit }: { onExit: () => void }) {
 
       {scene === "team" ? (
         <div className="pk-screen pk-team">
-          <div className="pk-screen-head">TEAM — featured works ({party.length}/6)</div>
+          <div className="pk-screen-head">TEAM · featured works ({party.length}/6)</div>
           <div className="pk-slots">
             {Array.from({ length: 6 }, (_, i) => {
               const p = party[i];
@@ -304,7 +308,7 @@ export function PokemonGame({ onExit }: { onExit: () => void }) {
                       </span>
                     </>
                   ) : (
-                    <span className="pk-slot-empty">— empty slot —</span>
+                    <span className="pk-slot-empty">· empty slot ·</span>
                   )}
                 </button>
               );
@@ -317,7 +321,7 @@ export function PokemonGame({ onExit }: { onExit: () => void }) {
       {scene === "box" ? (
         <div className="pk-screen pk-box">
           <div className="pk-screen-head">
-            STORAGE — {String(box + 1).padStart(2, "0")} · {CATEGORIES[box].toUpperCase()}
+            STORAGE · {String(box + 1).padStart(2, "0")} · {CATEGORIES[box].toUpperCase()}
           </div>
           <div className="pk-box-tabs">
             {CATEGORIES.map((c, i) => (
@@ -349,7 +353,7 @@ export function PokemonGame({ onExit }: { onExit: () => void }) {
 
       {scene === "bag" ? (
         <div className="pk-screen pk-bag">
-          <div className="pk-screen-head">BAG — tools x{SKILLS.flatMap((g) => g.items).length}</div>
+          <div className="pk-screen-head">BAG · tools x{SKILLS.flatMap((g) => g.items).length}</div>
           <div className="pk-bag-list">
             {SKILLS.map((g, i) => (
               <div key={g.label} className="pk-bagrow">
@@ -361,7 +365,7 @@ export function PokemonGame({ onExit }: { onExit: () => void }) {
             ))}
             <div className="pk-bagrow key">
               <span className="pk-bagicon" style={{ background: "#f0c040" }} />
-              <b>IMPORTANT — PROFILE KEYS</b>
+              <b>IMPORTANT · PROFILE KEYS</b>
               <span className="pk-bagsub">
                 {DISCIPLINES.map((d) => d.title).join(" · ")}
               </span>
@@ -377,7 +381,7 @@ export function PokemonGame({ onExit }: { onExit: () => void }) {
           ? "↑↓ MENU · ←→ SWAP WILD · ENTER CHOOSE · SPACE ADVANCE"
           : scene === "encounter"
             ? "PRESS ENTER / A"
-            : "ESC-STYLE RETURN — R RUNS TO THE SELECTOR"}
+            : "ESC-STYLE RETURN · R RUNS TO THE SELECTOR"}
       </div>
 
       {open ? <ProjectDetail project={open} theme="pokemon" onClose={() => setOpen(null)} extra={`DEX ENTRY · No.${String(PROJECTS.indexOf(open) + 1).padStart(3, "0")}`} /> : null}

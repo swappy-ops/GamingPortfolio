@@ -6,7 +6,7 @@ import { PROJECTS, PERSONAL, type SharedProject } from "../../data/portfolio";
 import "./halo.css";
 
 /**
- * HALO — campaign select under a slowly turning ring, motion tracker with
+ * HALO · campaign select under a slowly turning ring, motion tracker with
  * a live sweep, segmented shields, waypoint chevrons on the selected
  * mission, and typewriter briefing screens. Missions are projects, ordered
  * as recorded; progress text is status language from the archive.
@@ -65,7 +65,7 @@ export function HaloGame({ onExit }: { onExit: () => void }) {
 
   return (
     <GameFrame theme="halo" label="Halo campaign select" exitText="ESC · ABORT" onExit={onExit}>
-      <div className="hl-space" aria-hidden="true">
+      <div className="hl-space" data-par="3" aria-hidden="true">
         <div className="hl-stars" />
         <div className="hl-planet" />
         <div className="hl-ring">
@@ -132,8 +132,8 @@ export function HaloGame({ onExit }: { onExit: () => void }) {
           </p>
           <div className="hl-brief-obj">
             <span>OBJECTIVE</span>
-            <b>ENTER — READ FULL MISSION REPORT</b>
-            <b className="ghost">BACKSPACE — RETURN TO INDEX</b>
+            <b>ENTER · READ FULL MISSION REPORT</b>
+            <b className="ghost">BACKSPACE · RETURN TO INDEX</b>
           </div>
         </section>
       )}

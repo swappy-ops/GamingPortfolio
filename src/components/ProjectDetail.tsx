@@ -2,7 +2,7 @@ import { PERSONAL, STATUS_NOTE, type SharedProject } from "../data/portfolio";
 
 /**
  * Shared detail overlay used by every game interface to present one project.
- * Content is identical across games — only the theme class changes — so a
+ * Content is identical across games · only the theme class changes · so a
  * project stays the same project everywhere.
  */
 export function ProjectDetail({

@@ -107,7 +107,7 @@ export const GAMES: GameMeta[] = [
   {
     id: "god-of-war",
     name: "God of War",
-    inspiration: "Inspired by God of War (Norse saga) — original design",
+    inspiration: "Inspired by God of War (Norse saga) · original design",
     model: "The Norse pause menu: drifting ash, rune tabs that stroke themselves open, a runic skill tree, a constellation map of realms and saga pages.",
     hints: ["←→ change page", "↑↓ contemplate", "Enter open", "Esc exit"],
     component: GodOfWarGame,

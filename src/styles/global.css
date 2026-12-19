@@ -9,7 +9,7 @@
   --serif: "Spectral", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  /* game typography — one display world per interface */
+  /* game typography · one display world per interface */
   --f-cinzel: "Cinzel", "Times New Roman", serif;
   --f-pixel: "Press Start 2P", monospace;
   --f-pixel2: "Silkscreen", monospace;
@@ -215,6 +215,22 @@ a {
 /* stagger helper: children animate up on screen switch */
 .stg > * {
   animation: fx-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* depth parallax: any layer marked data-par drifts against pointer position
+   (--mx/--my are published by GameFrame). Deeper layers move more/less. */
+.gm [data-par="1"] {
+  transform: translate3d(calc(var(--mx, 0) * 10px), calc(var(--my, 0) * 7px), 0);
+}
+.gm [data-par="2"] {
+  transform: translate3d(calc(var(--mx, 0) * 22px), calc(var(--my, 0) * 14px), 0);
+}
+.gm [data-par="3"] {
+  transform: translate3d(calc(var(--mx, 0) * -16px), calc(var(--my, 0) * -10px), 0);
+}
+.gm [data-par] {
+  will-change: transform;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .stg > *:nth-child(1) { animation-delay: 0.02s; }
 .stg > *:nth-child(2) { animation-delay: 0.07s; }

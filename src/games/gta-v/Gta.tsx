@@ -12,16 +12,16 @@ import {
 import "./gta.css";
 
 /**
- * GTA V — the pause map: stylised coastline of CSS roads and districts,
+ * GTA V · the pause map: stylised coastline of CSS roads and districts,
  * blinking mission markers, the character-switch wheel (three working
  * modes), wanted-style "heat" stars, radio-style ticker and a job list.
  * Everything about the work comes from the archive verbatim.
  */
 
 const MODES = [
-  { name: "MAKER", color: "#6ea8dc", desc: "systems & code — Interface discipline", pick: DISCIPLINES[0] },
-  { name: "DIRECTOR", color: "#77c04d", desc: "experience & leadership — Practice", pick: DISCIPLINES[1] },
-  { name: "SOUNDBOARD", color: "#e2823c", desc: "music & spoken word — Sound", pick: DISCIPLINES[2] },
+  { name: "MAKER", color: "#6ea8dc", desc: "systems & code · Interface discipline", pick: DISCIPLINES[0] },
+  { name: "DIRECTOR", color: "#77c04d", desc: "experience & leadership · Practice", pick: DISCIPLINES[1] },
+  { name: "SOUNDBOARD", color: "#e2823c", desc: "music & spoken word · Sound", pick: DISCIPLINES[2] },
 ];
 
 const JOBS: SharedProject[] = [...PROJECTS].sort((a, b) => (a.year < b.year ? 1 : -1));
@@ -100,7 +100,7 @@ export function GtaGame({ onExit }: { onExit: () => void }) {
               setSel(i);
               setOpen(p);
             }}
-            aria-label={`${p.title} — ${p.category}`}
+            aria-label={`${p.title} · ${p.category}`}
           >
             {p.featured ? "★" : "›"}
           </button>
@@ -116,7 +116,7 @@ export function GtaGame({ onExit }: { onExit: () => void }) {
         <span className="gt-radio-name">WPR · WORK MODES RADIO</span>
         <div className="gt-radio-track">
           <span>
-            NOW PLAYING — {m.name}: {m.desc} · {m.pick?.note.toUpperCase()} · CALLSIGN {PERSONAL.alias.toUpperCase()} · LIVE FROM {PERSONAL.location.toUpperCase()}
+            NOW PLAYING · {m.name}: {m.desc} · {m.pick?.note.toUpperCase()} · CALLSIGN {PERSONAL.alias.toUpperCase()} · LIVE FROM {PERSONAL.location.toUpperCase()}
           </span>
           <span>
             TOP OF THE HOUR: {PROJECTS.length} JOBS ON RECORD · {heat}★ HEAT · SWITCH MODE WITH C

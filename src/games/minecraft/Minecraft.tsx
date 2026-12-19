@@ -14,14 +14,14 @@ import {
 import "./minecraft.css";
 
 /**
- * MINECRAFT — title screen (panorama, splash text, stone buttons) that
+ * MINECRAFT · title screen (panorama, splash text, stone buttons) that
  * loads a "world": blocky terrain, crosshair, hotbar of tool-groups, heart
  * row for the recorded works, XP bar for ongoing entries. E/Tab opens the
  * inventory GUI; C opens the crafting table where each project is the
  * output of its documented ingredients. All sprites are original CSS/SVG.
  */
 
-/* tiny original pixel sprites — 8×8, char → color */
+/* tiny original pixel sprites · 8×8, char → color */
 const PAL: Record<string, string> = {
   g: "#5ba23c", G: "#3f7a2a", d: "#7a5a3a", D: "#5c4227", c: "#b9b9b9", C: "#8f8f8f",
   y: "#e8c341", o: "#d67e28", b: "#4aa3d8", B: "#2c72a8", w: "#f3f3f3", n: "#8f8f8f",
@@ -208,17 +208,17 @@ export function MinecraftGame({ onExit }: { onExit: () => void }) {
           </div>
           <div className="mc-menu">
             <button className="mc-btn main" onClick={() => setScreen("world")}>
-              SINGLEPLAYER — ENTER THE WORLD
+              SINGLEPLAYER · ENTER THE WORLD
             </button>
             <button className="mc-btn" onClick={() => { setScreen("craft"); }}>
-              CRAFTING TABLE — HOW IT WAS BUILT
+              CRAFTING TABLE · HOW IT WAS BUILT
             </button>
             <button className="mc-btn" onClick={() => window.open(SOURCE_OF_TRUTH.repo, "_blank")}>
-              SERVER LIST — THE ARCHIVE (GITHUB)
+              SERVER LIST · THE ARCHIVE (GITHUB)
             </button>
           </div>
           <p className="mc-fineprint">
-            {PERSONAL.name} · {PERSONAL.location} — v{PROJECTS.length}.{SKILLS.length} · works
+            {PERSONAL.name} · {PERSONAL.location} · v{PROJECTS.length}.{SKILLS.length} · works
             from the FinalPortfolio archive, nothing fabricated
           </p>
         </div>
@@ -248,7 +248,7 @@ export function MinecraftGame({ onExit }: { onExit: () => void }) {
                   if (i === 5) window.open(SOURCE_OF_TRUTH.repo, "_blank");
                   if (i === 6) setScreen(screen === "inv" ? "world" : "inv");
                 }}
-                aria-label={`${h.label} — ${h.sub}`}
+                aria-label={`${h.label} · ${h.sub}`}
               >
                 <Pixel name={h.sprite} />
                 <span className="mc-slot-n">{i + 1}</span>
@@ -264,7 +264,7 @@ export function MinecraftGame({ onExit }: { onExit: () => void }) {
 
       {screen === "inv" ? (
         <div className="mc-gui mc-gui-inv">
-          <div className="mc-gui-title">Inventory — recorded works ({PROJECTS.length})</div>
+          <div className="mc-gui-title">Inventory · recorded works ({PROJECTS.length})</div>
           <div className="mc-grid">
             {Array.from({ length: 27 }, (_, i) => {
               const p = PROJECTS[i];
@@ -295,7 +295,7 @@ export function MinecraftGame({ onExit }: { onExit: () => void }) {
                 <span className="mc-tip-cta">Press Enter to read the build log</span>
               </div>
             ) : (
-              <span className="mc-empty-note">Slot {inv + 1} — the archive has nothing here yet, and nothing will be invented.</span>
+              <span className="mc-empty-note">Slot {inv + 1} · the archive has nothing here yet, and nothing will be invented.</span>
             )}
           </div>
         </div>
@@ -303,7 +303,7 @@ export function MinecraftGame({ onExit }: { onExit: () => void }) {
 
       {screen === "craft" ? (
         <div className="mc-gui mc-gui-craft">
-          <div className="mc-gui-title">Crafting — what each build is made of</div>
+          <div className="mc-gui-title">Crafting · what each build is made of</div>
           <div className="mc-craft">
             <div className="mc-grid3">
               {recipe.grid.map((cell, i) => (
@@ -328,7 +328,7 @@ export function MinecraftGame({ onExit }: { onExit: () => void }) {
           </div>
           <div className="mc-recipe-nav">
             <button onClick={() => setCraft((v) => move(v, -1, RECIPES.length))}>◀ previous recipe</button>
-            <span>{(craft % RECIPES.length) + 1} / {RECIPES.length} — {recipe.project.category}</span>
+            <span>{(craft % RECIPES.length) + 1} / {RECIPES.length} · {recipe.project.category}</span>
             <button onClick={() => setCraft((v) => move(v, 1, RECIPES.length))}>next recipe ▶</button>
           </div>
         </div>
@@ -340,7 +340,7 @@ export function MinecraftGame({ onExit }: { onExit: () => void }) {
           <div className="mc-savebar"><i /></div>
           <p>All {PROJECTS.length} records are still exactly what the archive said.</p>
           <div className="mc-quit-btns">
-            <button className="mc-btn" onClick={onExit}>BACK TO TITLE — LEAVE PORTFOLIO</button>
+            <button className="mc-btn" onClick={onExit}>BACK TO TITLE · LEAVE PORTFOLIO</button>
             <button className="mc-btn" onClick={() => setQuit(false)}>BACK TO GAME</button>
           </div>
         </div>
