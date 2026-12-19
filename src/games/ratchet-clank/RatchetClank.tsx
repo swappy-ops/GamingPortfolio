@@ -1,136 +1,167 @@
 import { useState } from "react";
-import { GameShell } from "../../components/GameShell";
+import { GameFrame } from "../../components/GameFrame";
 import { ProjectDetail } from "../../components/ProjectDetail";
-import { useGameKeys } from "../../components/keys";
+import { move, useGameKeys } from "../../components/keys";
 import { PROJECTS, SKILLS, type SharedProject } from "../../data/portfolio";
+import "./ratchet-clank.css";
 
 /**
- * RATCHET & CLANK — gadget vendor interface.
- * Skills are tools and gadgets on a vendor shelf with bolt icons; each gadget
- * lists the missions (projects) it was recorded as used in — grounding the
- * upgrade idea in real cross-references from the archive's stack facts.
+ * RATCHET & CLANK — the gadget vendor: bolt counter, bouncing chrome tool
+ * grid, comic mission cards tagged by "planet" (category), and Clank-style
+ * advice strip. Springy overshoot everything. Original CSS toys.
  */
 
-const PANES = ["VENDOR", "MISSIONS"] as const;
-
-function missionRefs(skill: string): SharedProject[] {
-  const s = skill.toLowerCase();
-  return PROJECTS.filter(
-    (p) =>
-      p.facts.some((f) => f.value.toLowerCase().includes(s)) ||
-      p.paragraphs.some((par) => par.toLowerCase().includes(s)),
-  );
-}
+const GADGET_COLORS = ["#ffb02e", "#5ac8fa", "#ff6b5e", "#8ee06a", "#c58cf0"];
 
 export function RatchetClankGame({ onExit }: { onExit: () => void }) {
-  const [pane, setPane] = useState<(typeof PANES)[number]>("VENDOR");
-  const [gadget, setGadget] = useState(0);
-  const [sel, setSel] = useState(0);
+  const [tool, setTool] = useState(0);
+  const [mission, setMission] = useState(0);
   const [open, setOpen] = useState<SharedProject | null>(null);
+  const [side, setSide] = useState<"tools" | "missions">("tools");
 
-  const flat = SKILLS.flatMap((g) => g.items.map((item) => ({ item, group: g.label })));
-  const refs = missionRefs(flat[gadget].item);
+  const allTools = SKILLS.flatMap((g) => g.items.map((it) => ({ it, g: g.label })));
+  const t = allTools[tool % allTools.length];
+  const usedIn = PROJECTS.filter((p) => p.peek.includes(t.it) || p.facts.some((f) => f.value.includes(t.it)));
+  const missions = [...PROJECTS].sort((a, b) => Number(b.featured) - Number(a.featured));
+  const m = missions[mission % missions.length];
 
   useGameKeys((e) => {
     if (open) {
-      if (e.key === "Escape" || e.key === "Enter" || e.key === "Backspace") {
+      if (e.key === "Escape" || e.key === "Enter") {
         setOpen(null);
         return true;
       }
       return false;
     }
-    if (e.key === "ArrowRight") {
-      setPane(PANES[(PANES.indexOf(pane) + 1) % PANES.length]);
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      setSide(e.key === "ArrowLeft" ? "tools" : "missions");
       return true;
     }
-    if (e.key === "ArrowLeft") {
-      setPane(PANES[(PANES.indexOf(pane) + PANES.length - 1) % PANES.length]);
-      return true;
-    }
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-      const len = pane === "VENDOR" ? flat.length : PROJECTS.length;
-      setSel((s) => (s + (e.key === "ArrowDown" ? 1 : -1) + len) % len);
-      if (pane === "VENDOR") setGadget((g) => (g + (e.key === "ArrowDown" ? 1 : -1) + flat.length) % flat.length);
-      return true;
-    }
-    if (e.key === "Enter" && pane === "MISSIONS") {
-      setOpen(PROJECTS[sel]);
-      return true;
+    if (side === "tools") {
+      if (e.key === "ArrowUp") { setTool((v) => move(v, -1, allTools.length)); return true; }
+      if (e.key === "ArrowDown") { setTool((v) => move(v, 1, allTools.length)); return true; }
+    } else {
+      if (e.key === "ArrowUp") { setMission((v) => move(v, -1, missions.length)); return true; }
+      if (e.key === "ArrowDown") { setMission((v) => move(v, 1, missions.length)); return true; }
+      if (e.key === "Enter") {
+        setOpen(m);
+        return true;
+      }
     }
     return false;
   });
 
   return (
-    <GameShell
-      theme="rc"
-      title="Ratchet & Clank"
-      screen={pane === "VENDOR" ? "GADGET VENDOR" : "MISSION LOG"}
-      hints={["←→ vendor / missions", "↑↓ select", "Enter inspect mission", "Esc exit"]}
-      onExit={onExit}
-    >
-      <div className="rc-wrap">
-        {pane === "VENDOR" ? (
-          <div className="rc-vendor">
-            <div className="rc-shelf">
-              <div className="rc-label">GADGETS & TOOLS — SKILLS AS EQUIPMENT ({flat.length})</div>
-              <div className="rc-grid">
-                {flat.map((f, i) => (
-                  <button
-                    key={`${f.group}-${f.item}`}
-                    className={`rc-gadget ${i === gadget ? "sel" : ""}`}
-                    onClick={() => setGadget(i)}
-                  >
-                    <span className="rc-bolt">◈</span>
-                    <span className="rc-gadget-name">{f.item}</span>
-                    <span className="rc-gadget-sub">{f.group}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="rc-info">
-              <div className="rc-label">GADGET INFO</div>
-              <div className="rc-info-name">{flat[gadget].item}</div>
-              <div className="rc-info-sub">{flat[gadget].group.toUpperCase()}</div>
-              <div className="rc-label" style={{ marginTop: 14 }}>DEPLOYED IN — RECORDED MISSIONS ({refs.length})</div>
-              <div className="rc-refs">
-                {refs.length ? (
-                  refs.map((p) => (
-                    <button key={p.id} className="rc-ref" onClick={() => setOpen(p)}>
-                      ▸ {p.title}
-                    </button>
-                  ))
-                ) : (
-                  <p className="rc-note">No project in the archive records this tool by name — capability listed in the working vocabulary only.</p>
-                )}
-              </div>
-              <p className="rc-note">
-                Upgrade idea, grounded: a gadget’s “rank” here is simply how many recorded missions used it. Nothing is invented.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="rc-missions">
-            <div className="rc-label">MISSION LOG — PROJECTS AS COMPLETED OPERATIONS</div>
-            <div className="rc-missions-list">
-              {PROJECTS.map((p, i) => (
-                <button
-                  key={p.id}
-                  className={`rc-mission ${i === sel ? "sel" : ""}`}
-                  onClick={() => {
-                    setSel(i);
-                    setOpen(p);
-                  }}
-                >
-                  <span className="rc-m-no">M{p.no}</span>
-                  <span className="rc-m-name">{p.title}</span>
-                  <span className="rc-m-sub">{p.category} · {p.date ?? p.year}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+    <GameFrame theme="ratchet-clank" label="Ratchet & Clank gadget vendor" exitText="ESC · LEAVE SHIP" onExit={onExit}>
+      <div className="rc-space" aria-hidden="true">
+        <i className="neb n1" /><i className="neb n2" />
+        <span className="star s1" /><span className="star s2" /><span className="star s3" /><span className="star s4" />
       </div>
-      {open ? <ProjectDetail project={open} theme="rc" onClose={() => setOpen(null)} extra="MISSION RECORD" /> : null}
-    </GameShell>
+
+      <header className="rc-top">
+        <div className="rc-logo">
+          GADGET<span>VENDOR-MEISTER</span>
+        </div>
+        <div className="rc-counters">
+          <div className="rc-bolts">
+            <i className="rc-bolt-icon" aria-hidden="true" />
+            <b>{PROJECTS.length}</b>
+            <span>BOLTS (= RECORDED WORKS)</span>
+          </div>
+          <div className="rc-ships">
+            <b>{SKILLS.flatMap((g) => g.items).length}</b>
+            <span>GADGETS OWNED</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="rc-hub">
+        {/* gadget grid */}
+        <section className={`rc-panel rc-tools ${side === "tools" ? "focus" : ""}`}>
+          <div className="rc-panel-head">TOOLS & GADGETS</div>
+          <div className="rc-grid">
+            {allTools.map((x, i) => (
+              <button
+                key={x.it}
+                className={`rc-gadget ${i === tool % allTools.length ? "on" : ""}`}
+                style={{ ["--gc" as never]: GADGET_COLORS[i % GADGET_COLORS.length] }}
+                onClick={() => {
+                  setTool(i);
+                  setSide("tools");
+                }}
+                onMouseEnter={() => {
+                  setTool(i);
+                  setSide("tools");
+                }}
+              >
+                <i className="rc-orb" aria-hidden="true" />
+                <b>{x.it}</b>
+                <span>{x.g}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* selected gadget card */}
+        <aside className="rc-detail" key={t.it}>
+          <div className="rc-vid">
+            <div className="rc-weapon-tag">GADGET No.{String(tool + 1).padStart(3, "0")}</div>
+            <h3>{t.it}</h3>
+            <p className="rc-cls">{t.g.toUpperCase()} CLASS</p>
+            <div className="rc-bars">
+              <div><label>POW-AAAH!</label><span><i style={{ width: "100%" }} /></span><em>recorded</em></div>
+              <div><label>SCOPE</label><span><i style={{ width: "100%" }} /></span><em>recorded</em></div>
+              <div><label>NOT RECORDED</label><span><i style={{ width: "22%" }} className="honest" /></span><em>we won't make up the rest</em></div>
+            </div>
+            <p className="rc-blurb">
+              Listed in the archive’s working vocabulary under “{t.g}”.
+              {usedIn.length ? ` Mentioned on the job: ${usedIn[0].title}.` : " No job explicitly lists it — and we say so."}
+            </p>
+            <div className="rc-clank">
+              <i aria-hidden="true" />
+              <p>“Statistically speaking, every gadget here is something {"" /* keep quote cute */}actually made. Oh my circuits.”</p>
+            </div>
+          </div>
+        </aside>
+
+        {/* missions */}
+        <section className={`rc-panel rc-missions ${side === "missions" ? "focus" : ""}`}>
+          <div className="rc-panel-head">COMPLETED MISSIONS — ENTER TO DEBRIEF</div>
+          <div className="rc-cards">
+            {missions.map((p, i) => (
+              <button
+                key={p.id}
+                className={`rc-card ${i === mission % missions.length ? "on" : ""}`}
+                onClick={() => {
+                  setMission(i);
+                  setSide("missions");
+                  setOpen(p);
+                }}
+                onMouseEnter={() => {
+                  setMission(i);
+                  setSide("missions");
+                }}
+              >
+                <span className="rc-planet">{p.category}</span>
+                <b>{p.title}</b>
+                <span className="rc-year">{p.date ?? p.year}</span>
+                <span className={`rc-done ${p.status === "live" ? "shipped" : ""}`}>
+                  {p.status === "live" ? "✓ SHIPPED" : p.badge ?? "ON RECORD"}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div className="rc-keys">
+        <span>←→ PANELS</span>
+        <span>↑↑↓↓ PICK</span>
+        <span>⏎ DEBRIEF</span>
+        <span>ESC LEAVE</span>
+      </div>
+
+      {open ? <ProjectDetail project={open} theme="ratchet-clank" onClose={() => setOpen(null)} extra="DEBRIEF FILE" /> : null}
+    </GameFrame>
   );
 }

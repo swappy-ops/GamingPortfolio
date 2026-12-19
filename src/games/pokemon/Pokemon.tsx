@@ -1,219 +1,386 @@
-import { useState } from "react";
-import { GameShell } from "../../components/GameShell";
-import { useGameKeys } from "../../components/keys";
+import { useEffect, useRef, useState } from "react";
+import { GameFrame } from "../../components/GameFrame";
+import { ProjectDetail } from "../../components/ProjectDetail";
+import { move, useGameKeys } from "../../components/keys";
 import {
   CATEGORIES,
-  EXPERIENCE,
+  DISCIPLINES,
+  PERSONAL,
   PROJECTS,
-  WRITING,
-  projectsIn,
+  SKILLS,
   type SharedProject,
 } from "../../data/portfolio";
+import "./pokemon.css";
 
 /**
- * POKÉMON PC BOX — storage-system exploration.
- * Every project, role and writing piece lives in a PC box; the visitor moves
- * a cursor between slots, inspects entries and builds a party of featured
- * work. Party capacity is 6, like the game's — selection is the visitor's.
+ * POKÉMON — a full battle screen where wild PROJECTS appear: enemy info
+ * box with an animated HP-style integrity bar, a typewriter text box, the
+ * four-option battle menu, a party of featured works, the PC box system by
+ * category, and a bag of tool stacks. Sprites are original pixel shapes.
  */
 
-interface Entry {
-  kind: "project" | "role" | "writing";
-  id: string;
-  title: string;
-  sub: string;
-  project?: SharedProject;
+type Scene = "encounter" | "battle" | "team" | "box" | "bag";
+
+const MON_COLORS: Record<string, { body: string; dark: string }> = {
+  "Products & Systems": { body: "#7ab648", dark: "#4d8a2e" },
+  "College & Community": { body: "#f6c945", dark: "#c99a1e" },
+  "Research & Community": { body: "#5fa8e8", dark: "#2f77bd" },
+  "Creative Practice": { body: "#e8746b", dark: "#bd463f" },
+};
+
+function integrity(p: SharedProject): number {
+  let score = 2;
+  if (p.date) score++;
+  if (p.paragraphs.length > 1) score++;
+  if (p.facts.length) score++;
+  if (p.links.length) score++;
+  if (p.related.length) score++;
+  if (p.status === "live") score += 2;
+  return Math.min(10, score) * 10;
 }
 
-const GRID_COLS = 6;
-const GRID_ROWS = 5;
-const SLOTS = GRID_COLS * GRID_ROWS;
-
-interface Box {
-  name: string;
-  entries: Entry[];
+/* one original pixel "mon": blob body, eyes, feet */
+function Mon({ cat, size = 96 }: { cat: string; size?: number }) {
+  const c = MON_COLORS[cat] ?? MON_COLORS["Products & Systems"];
+  return (
+    <svg viewBox="0 0 16 16" width={size} height={size} className="pk-mon" shapeRendering="crispEdges" aria-hidden="true">
+      <rect x="5" y="1" width="6" height="1" fill={c.dark} />
+      <rect x="3" y="2" width="10" height="2" fill={c.body} />
+      <rect x="2" y="4" width="12" height="7" fill={c.body} />
+      <rect x="4" y="11" width="8" height="2" fill={c.body} />
+      <rect x="4" y="13" width="3" height="2" fill={c.dark} />
+      <rect x="9" y="13" width="3" height="2" fill={c.dark} />
+      <rect x="4" y="5" width="2" height="2" fill="#fff" />
+      <rect x="10" y="5" width="2" height="2" fill="#fff" />
+      <rect x="5" y="6" width="1" height="1" fill="#1a1a2e" />
+      <rect x="10" y="6" width="1" height="1" fill="#1a1a2e" />
+      <rect x="7" y="8" width="2" height="1" fill={c.dark} />
+      <rect x="6" y="9" width="4" height="1" fill={c.dark} />
+      <rect x="3" y="3" width="2" height="1" fill="#ffffff66" />
+    </svg>
+  );
 }
-
-const BOXES: Box[] = [
-  ...CATEGORIES.map((c, i) => ({
-    name: `BOX ${i + 1} — ${c.toUpperCase()}`,
-    entries: projectsIn(c).map<Entry>((p) => ({
-      kind: "project",
-      id: p.id,
-      title: p.title,
-      sub: `${p.date ?? p.year} · ${p.badge ?? "recorded"}`,
-      project: p,
-    })),
-  })),
-  {
-    name: "BOX 5 — EXPERIENCE",
-    entries: EXPERIENCE.map<Entry>((x) => ({ kind: "role", id: x.id, title: x.title, sub: x.period })),
-  },
-  {
-    name: `BOX 6 — WRITING (${WRITING.length} PIECES)`,
-    entries: WRITING.map<Entry>((w) => ({ kind: "writing", id: w.id, title: w.title, sub: w.date })),
-  },
-];
 
 export function PokemonGame({ onExit }: { onExit: () => void }) {
-  const [box, setBox] = useState(0);
+  const [idx, setIdx] = useState(() => {
+    const f = PROJECTS.findIndex((p) => p.featured);
+    return f < 0 ? 0 : f;
+  });
+  const [scene, setScene] = useState<Scene>("encounter");
+  const [line, setLine] = useState(0);
+  const [typed, setTyped] = useState("");
+  const [open, setOpen] = useState<SharedProject | null>(null);
   const [cursor, setCursor] = useState(0);
-  const [inspected, setInspected] = useState<Entry | null>(null);
-  const [party, setParty] = useState<string[]>(
-    PROJECTS.filter((p) => p.featured).slice(0, 6).map((p) => p.id),
-  );
+  const [box, setBox] = useState(0);
+  const [hpAnim, setHpAnim] = useState(false);
+  const timer = useRef<number | null>(null);
 
-  const entries = BOXES[box].entries;
-  const cur = entries[cursor];
+  const foe = PROJECTS[idx];
+  const hp = integrity(foe);
+  const party = PROJECTS.filter((p) => p.featured).slice(0, 6);
 
-  const toggleParty = (id: string) => {
-    setParty((p) => {
-      if (p.includes(id)) return p.filter((x) => x !== id);
-      if (p.length >= 6) return p;
-      return [...p, id];
-    });
+  const MENU = ["FIGHT", "BAG", "TEAM", "STORE"];
+  const LINES = [
+    `A wild ${foe.title.toUpperCase()} appeared!`,
+    `${foe.category.toUpperCase()}-type · logged ${foe.date ?? foe.year}.`,
+    foe.peek,
+    `Press FIGHT to open its full dex entry.`,
+  ];
+
+  useEffect(() => {
+    if (scene === "encounter" || scene === "battle") {
+      const t = window.setTimeout(() => setHpAnim(true), 500);
+      return () => clearTimeout(t);
+    }
+  }, [scene, idx]);
+
+  /* typewriter */
+  const full = LINES[line % LINES.length];
+  useEffect(() => {
+    if (scene !== "battle" && scene !== "encounter") return;
+    setTyped("");
+    let i = 0;
+    timer.current = window.setInterval(() => {
+      i++;
+      setTyped(full.slice(0, i));
+      if (i >= full.length && timer.current) clearInterval(timer.current);
+    }, 26);
+    return () => {
+      if (timer.current) clearInterval(timer.current);
+    };
+  }, [full, scene, idx]);
+
+  const advance = () => {
+    if (scene === "encounter") {
+      setScene("battle");
+      return;
+    }
+    if (typed.length < full.length) {
+      setTyped(full);
+      if (timer.current) clearInterval(timer.current);
+      return;
+    }
+    setLine((l) => l + 1);
   };
 
   useGameKeys((e) => {
-    if (e.key === "ArrowRight") {
-      setCursor((c) => (c + 1) % Math.max(entries.length, 1));
+    if (open) {
+      if (e.key === "Escape" || e.key === "Enter") {
+        setOpen(null);
+        return true;
+      }
+      return false;
+    }
+    if (scene === "encounter") {
+      if (e.key === "Enter" || e.key === " ") {
+        advance();
+        return true;
+      }
+      return false;
+    }
+    if (e.key === "f" || e.key === "F" || (scene === "battle" && e.key === "Enter" && line === 0)) {
+      setOpen(foe);
       return true;
     }
-    if (e.key === "ArrowLeft") {
-      setCursor((c) => (c - 1 + entries.length) % Math.max(entries.length, 1));
+    if (e.key === "b" || e.key === "B") {
+      setScene(scene === "bag" ? "battle" : "bag");
       return true;
     }
-    if (e.key === "ArrowDown") {
-      setCursor((c) => (c + GRID_COLS) % Math.max(entries.length, 1));
+    if (e.key === "t" || e.key === "T") {
+      setScene(scene === "team" ? "battle" : "team");
       return true;
     }
-    if (e.key === "ArrowUp") {
-      setCursor((c) => (c - GRID_COLS + entries.length * 2) % Math.max(entries.length, 1));
+    if (e.key === "s" || e.key === "S") {
+      setScene(scene === "box" ? "battle" : "box");
       return true;
     }
-    if ((e.key === "Enter" || e.key.toLowerCase() === "a") && cur) {
-      setInspected(cur);
+    if (e.key === " " || (scene === "battle" && e.key === "Enter")) {
+      advance();
       return true;
     }
-    if (e.key.toLowerCase() === "p" && cur?.kind === "project") {
-      toggleParty(cur.id);
-      return true;
+    if (scene === "battle") {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        setCursor((c) => (c + (e.key === "ArrowUp" ? -1 : 1) + MENU.length) % MENU.length);
+        return true;
+      }
+      if (e.key === "ArrowLeft") {
+        setIdx((v) => move(v, -1, PROJECTS.length));
+        setLine(0);
+        return true;
+      }
+      if (e.key === "ArrowRight") {
+        setIdx((v) => move(v, 1, PROJECTS.length));
+        setLine(0);
+        return true;
+      }
+      if (e.key === "Enter") {
+        if (cursor === 0) setOpen(foe);
+        if (cursor === 1) setScene("bag");
+        if (cursor === 2) setScene("team");
+        if (cursor === 3) setScene("box");
+        return true;
+      }
+    }
+    if (scene === "box") {
+      if (e.key === "ArrowLeft") { setBox((v) => move(v, -1, CATEGORIES.length)); return true; }
+      if (e.key === "ArrowRight") { setBox((v) => move(v, 1, CATEGORIES.length)); return true; }
+      if (e.key === "ArrowUp") { setCursor((c) => move(c, -1, 30)); return true; }
+      if (e.key === "ArrowDown") { setCursor((c) => move(c, 1, 30)); return true; }
+      if (e.key === "Enter") {
+        const list = PROJECTS.filter((p) => p.category === CATEGORIES[box]);
+        const p = list[cursor % Math.max(list.length, 1)];
+        if (p) setOpen(p);
+        return true;
+      }
     }
     return false;
   });
 
+  const boxList = PROJECTS.filter((p) => p.category === CATEGORIES[box]);
+
   return (
-    <GameShell
-      theme="pokemon"
-      title="Pokémon PC"
-      screen={BOXES[box].name}
-      hints={["←→↑↓ move cursor", "Enter / A inspect", "P toggle party (projects)", "←→ on box tabs switch boxes", "Esc exit"]}
-      onExit={onExit}
-    >
-      <div className="pk-wrap">
-        <div className="pk-boxbar" role="tablist">
-          {BOXES.map((b, i) => (
-            <button
-              key={b.name}
-              role="tab"
-              aria-selected={i === box}
-              className={`pk-boxtab ${i === box ? "on" : ""}`}
-              onClick={() => {
-                setBox(i);
-                setCursor(0);
-              }}
-            >
-              {b.name}
-            </button>
-          ))}
+    <GameFrame theme="pokemon" label="Pokémon-style battle interface" exitText="R · RUN" onExit={onExit}>
+      <div className="pk-field" aria-hidden="true">
+        <div className="pk-sky" />
+        <div className="pk-grass far" />
+        <div className="pk-grass near" />
+        <div className="pk-platform enemy" />
+        <div className="pk-platform own" />
+      </div>
+
+      {scene === "encounter" ? (
+        <div className="pk-flash" onAnimationEnd={() => undefined} />
+      ) : null}
+
+      {/* enemy HUD */}
+      <div className="pk-einfo" key={foe.id}>
+        <div className="pk-einfo-top">
+          <span className="pk-ename">{foe.title}</span>
+          <span className="pk-egender">♂</span>
+          <span className="pk-elv">Lv{foe.year.slice(-2)}</span>
         </div>
-
-        <div className="pk-main">
-          <div className="pk-screen">
-            <div className="pk-grid">
-              {Array.from({ length: SLOTS }, (_, i) => {
-                const e = entries[i];
-                const inParty = e?.kind === "project" && party.includes(e.id);
-                return (
-                  <button
-                    key={i}
-                    className={`pk-slot ${e ? `filled pk-${e.kind}` : ""} ${inParty ? "party" : ""} ${i === cursor ? "cur" : ""}`}
-                    onClick={() => {
-                      setCursor(i);
-                      if (e) setInspected(e);
-                    }}
-                    aria-label={e ? e.title : "empty slot"}
-                  >
-                    {e ? <span className="pk-dot" /> : null}
-                    {inParty ? <span className="pk-ball" /> : null}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="pk-boxfoot">{BOXES[box].name} · {entries.length}/{SLOTS} SLOTS USED</div>
-          </div>
-
-          <aside className="pk-detail">
-            {inspected ? (
-              <>
-                <div className="pk-mon-title">{inspected.title}</div>
-                <div className="pk-mon-sub">{inspected.sub}</div>
-                {inspected.kind === "project" ? (
-                  <>
-                    <p className="pk-para">{inspected.project!.peek}</p>
-                    {inspected.project!.facts.length ? (
-                      <div className="pk-facts">
-                        {inspected.project!.facts.map((f) => (
-                          <div key={f.label} className="pk-fact">
-                            <span className="pk-fact-k">{f.label}</span>
-                            <span className="pk-fact-v">{f.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : null}
-                    {inspected.project!.links.length ? (
-                      <div className="pk-links">
-                        {inspected.project!.links.map((l) => (
-                          <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
-                            ▸ {l.label}
-                          </a>
-                        ))}
-                      </div>
-                    ) : null}
-                    <button className={`pk-partybtn ${party.includes(inspected.id) ? "on" : ""}`} onClick={() => toggleParty(inspected.id)}>
-                      {party.includes(inspected.id) ? "★ IN PARTY — REMOVE" : "☆ ADD TO PARTY"}
-                    </button>
-                  </>
-                ) : inspected.kind === "role" ? (
-                  <p className="pk-para">Role in the archive’s Experience & Leadership chapter. Period as recorded: {inspected.sub}.</p>
-                ) : (
-                  <p className="pk-para">A titled piece from the Daybook index ({inspected.sub}). Full texts live in the original portfolio’s Writing section.</p>
-                )}
-              </>
-            ) : (
-              <>
-                <div className="pk-mon-title">PARTY — FEATURED WORK</div>
-                <div className="pk-party">
-                  {party.length ? (
-                    party.map((id) => {
-                      const p = PROJECTS.find((x) => x.id === id)!;
-                      return (
-                        <div key={id} className="pk-party-row">
-                          <span className="pk-ball static" />
-                          <span>{p.title}</span>
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <p className="pk-para dim">No party selected. Press P on a project to add it (max 6).</p>
-                  )}
-                </div>
-                <p className="pk-note">The party starts with the archive’s own featured projects. Select an entry to inspect it.</p>
-              </>
-            )}
-          </aside>
+        <div className="pk-hprow">
+          <span className="pk-hplabel">HP</span>
+          <span className="pk-hpbar">
+            <i
+              className={hpAnim ? "drain" : ""}
+              style={{ width: hpAnim ? `${hp}%` : "100%", background: hp > 50 ? "#5ec95e" : hp > 20 ? "#f0c040" : "#e05a52" }}
+            />
+          </span>
+          <span className="pk-etyp">{foe.category.split(" ")[0].toUpperCase()}</span>
         </div>
       </div>
-    </GameShell>
+      <div className={`pk-foe-sprite ${scene === "encounter" ? "shake-in" : "idle"}`} key={`m-${foe.id}`}>
+        <Mon cat={foe.category} size={110} />
+      </div>
+
+      {/* own trainer card */}
+      <div className="pk-own">
+        <div className="pk-own-info">
+          <div className="pk-own-top">
+            <span>{PERSONAL.alias.toUpperCase()}</span>
+            <span className="pk-elv">HELD: {SKILLS.length + 1}</span>
+          </div>
+          <div className="pk-hprow">
+            <span className="pk-hplabel">XP</span>
+            <span className="pk-hpbar">
+              <i style={{ width: `${Math.min(100, PROJECTS.length * 6)}%`, background: "#5ec95e" }} />
+            </span>
+            <span className="pk-hpnum">{PROJECTS.length}/{PROJECTS.length}</span>
+          </div>
+        </div>
+        <div className="pk-own-sprite" aria-hidden="true">
+          <Mon cat="Products & Systems" size={88} />
+        </div>
+      </div>
+
+      {/* text box + battle menu */}
+      {scene === "battle" || scene === "encounter" ? (
+        <div className="pk-textbox" onClick={advance} role="button" aria-label="Advance dialog">
+          <p className="pk-type">
+            {typed}
+            <span className="pk-caret">{typed.length >= full.length ? "▼" : ""}</span>
+          </p>
+          {scene === "battle" ? (
+            <nav className="pk-menu" aria-label="Battle menu">
+              <span className="pk-cursor" style={{ transform: `translateY(${cursor * 34}px)` }}>▶</span>
+              {MENU.map((m) => (
+                <button
+                  key={m}
+                  className={m === MENU[cursor] ? "on" : ""}
+                  onClick={() => {
+                    if (m === "FIGHT") setOpen(foe);
+                    if (m === "BAG") setScene("bag");
+                    if (m === "TEAM") setScene("team");
+                    if (m === "STORE") setScene("box");
+                  }}
+                >
+                  {m}
+                </button>
+              ))}
+            </nav>
+          ) : null}
+        </div>
+      ) : null}
+
+      {scene === "team" ? (
+        <div className="pk-screen pk-team">
+          <div className="pk-screen-head">TEAM — featured works ({party.length}/6)</div>
+          <div className="pk-slots">
+            {Array.from({ length: 6 }, (_, i) => {
+              const p = party[i];
+              return (
+                <button
+                  key={i}
+                  className={`pk-slot ${p ? "" : "empty"}`}
+                  onClick={() => p && setOpen(p)}
+                >
+                  {p ? (
+                    <>
+                      <Mon cat={p.category} size={54} />
+                      <span className="pk-slot-name">{p.title}</span>
+                      <span className="pk-slot-hp">
+                        <i style={{ width: `${integrity(p)}%` }} />
+                      </span>
+                    </>
+                  ) : (
+                    <span className="pk-slot-empty">— empty slot —</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <div className="pk-screen-foot">Press T to return to battle</div>
+        </div>
+      ) : null}
+
+      {scene === "box" ? (
+        <div className="pk-screen pk-box">
+          <div className="pk-screen-head">
+            STORAGE — {String(box + 1).padStart(2, "0")} · {CATEGORIES[box].toUpperCase()}
+          </div>
+          <div className="pk-box-tabs">
+            {CATEGORIES.map((c, i) => (
+              <button key={c} className={i === box ? "on" : ""} onClick={() => setBox(i)}>
+                BOX {i + 1}
+              </button>
+            ))}
+          </div>
+          <div className="pk-box-grid">
+            {Array.from({ length: Math.max(30, boxList.length) }, (_, i) => {
+              const p = boxList[i];
+              return (
+                <button
+                  key={i}
+                  className={`pk-bslot ${i === cursor ? "cur" : ""} ${p ? "" : "void"}`}
+                  onMouseEnter={() => setCursor(i)}
+                  onClick={() => p && setOpen(p)}
+                >
+                  {p ? <Mon cat={p.category} size={38} /> : null}
+                </button>
+              );
+            })}
+          </div>
+          <div className="pk-screen-foot">
+            {boxList[cursor % Math.max(boxList.length, 1)]?.title ?? "empty"} · ◀▶ switch box · ENTER inspect
+          </div>
+        </div>
+      ) : null}
+
+      {scene === "bag" ? (
+        <div className="pk-screen pk-bag">
+          <div className="pk-screen-head">BAG — tools x{SKILLS.flatMap((g) => g.items).length}</div>
+          <div className="pk-bag-list">
+            {SKILLS.map((g, i) => (
+              <div key={g.label} className="pk-bagrow">
+                <span className="pk-bagicon" style={{ background: Object.values(MON_COLORS)[i % 4].body }} />
+                <b>{g.label.toUpperCase()}</b>
+                <span className="pk-bagsub">{g.items.slice(0, 4).join(" · ")}{g.items.length > 4 ? " …" : ""}</span>
+                <span className="pk-bagx">×{g.items.length}</span>
+              </div>
+            ))}
+            <div className="pk-bagrow key">
+              <span className="pk-bagicon" style={{ background: "#f0c040" }} />
+              <b>IMPORTANT — PROFILE KEYS</b>
+              <span className="pk-bagsub">
+                {DISCIPLINES.map((d) => d.title).join(" · ")}
+              </span>
+              <span className="pk-bagx">×{DISCIPLINES.length}</span>
+            </div>
+          </div>
+          <div className="pk-screen-foot">Press B to return to battle</div>
+        </div>
+      ) : null}
+
+      <div className="pk-hints">
+        {scene === "battle"
+          ? "↑↓ MENU · ←→ SWAP WILD · ENTER CHOOSE · SPACE ADVANCE"
+          : scene === "encounter"
+            ? "PRESS ENTER / A"
+            : "ESC-STYLE RETURN — R RUNS TO THE SELECTOR"}
+      </div>
+
+      {open ? <ProjectDetail project={open} theme="pokemon" onClose={() => setOpen(null)} extra={`DEX ENTRY · No.${String(PROJECTS.indexOf(open) + 1).padStart(3, "0")}`} /> : null}
+    </GameFrame>
   );
 }

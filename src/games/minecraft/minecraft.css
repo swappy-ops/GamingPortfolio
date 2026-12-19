@@ -1,0 +1,651 @@
+/* ═══ MINECRAFT ═══ title screen → world HUD → inventory/crafting GUIs.
+   Sprites and textures are original pixel work, no game assets. */
+
+.gm-minecraft {
+  background: #78a7ff;
+  color: #fff;
+  font-family: var(--f-pixel2), var(--mono);
+  image-rendering: pixelated;
+}
+
+.gm-minecraft .gm-exit {
+  top: 12px;
+  left: 12px;
+  font-family: var(--f-pixel2);
+  font-size: 9px;
+  color: #fff;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  padding: 6px 10px;
+}
+
+.gm-minecraft .gm-mark {
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* ── sky + panorama terrain ── */
+.mc-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #5c8dff 0%, #8fb2ff 55%, #b8d0ff 100%);
+}
+
+.mc-sky.pano {
+  animation: mc-pano 30s linear infinite alternate;
+}
+
+@keyframes mc-pano {
+  from { filter: hue-rotate(0deg) brightness(1); }
+  to { filter: hue-rotate(8deg) brightness(1.05); }
+}
+
+.mc-sun {
+  position: absolute;
+  top: 8%;
+  right: 14%;
+  width: 64px;
+  height: 64px;
+  background: #ffe97a;
+  box-shadow: 0 0 0 14px rgba(255, 233, 122, 0.35), 0 0 90px 40px rgba(255, 240, 160, 0.4);
+  animation: fx-flicker 9s infinite;
+}
+
+.mc-clouds {
+  position: absolute;
+  top: 12%;
+  left: 0;
+  width: 200%;
+  height: 46px;
+  background:
+    linear-gradient(#ffffffee, #ffffffee) 8% 0/180px 26px,
+    linear-gradient(#ffffffdd, #ffffffdd) 40% 22px/240px 30px,
+    linear-gradient(#ffffffcc, #ffffffcc) 72% 4px/150px 22px;
+  background-repeat: no-repeat;
+  animation: fx-drift 90s linear infinite;
+}
+
+.mc-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  image-rendering: pixelated;
+}
+
+.mc-hills.h1 {
+  height: 26%;
+  background:
+    linear-gradient(#4c8f3b, #4c8f3b) 0 0/100% 12px,
+    repeating-linear-gradient(90deg, #6a4a2c 0 34px, #5c4026 34px 68px);
+  clip-path: polygon(0 46%, 6% 40%, 14% 44%, 22% 30%, 30% 38%, 38% 26%, 50% 40%, 60% 30%, 70% 42%, 82% 28%, 92% 40%, 100% 34%, 100% 100%, 0 100%);
+}
+
+.mc-hills.h2 {
+  height: 16%;
+  background: repeating-linear-gradient(90deg, #3f7a2a 0 40px, #37691f 40px 80px);
+  clip-path: polygon(0 60%, 12% 44%, 26% 56%, 40% 40%, 55% 54%, 70% 42%, 85% 55%, 100% 46%, 100% 100%, 0 100%);
+}
+
+.mc-hills.h3 {
+  height: 7%;
+  background: repeating-linear-gradient(90deg, #2e521d 0 30px, #27471a 30px 60px);
+}
+
+/* ── title screen ── */
+.mc-title {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 9vh;
+  text-align: center;
+}
+
+.mc-logo {
+  font-family: var(--f-pixel2);
+  font-size: clamp(30px, 6vw, 64px);
+  line-height: 1;
+  letter-spacing: 2px;
+  color: #8f8f8f;
+  text-shadow:
+    3px 3px 0 #3a3a3a,
+    -2px -2px 0 #c6c6c6,
+    0 6px 0 #262626,
+    0 10px 22px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  animation: mc-logo-in 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.mc-logo span {
+  font-size: 0.55em;
+  margin-top: 10px;
+  letter-spacing: 14px;
+  color: #6a6a6a;
+}
+
+@keyframes mc-logo-in {
+  from { transform: scale(1.35); opacity: 0; }
+}
+
+.mc-splash {
+  font-family: var(--f-pixel);
+  font-size: clamp(10px, 1.6vw, 16px);
+  color: #ffe97a;
+  transform: rotate(-4deg);
+  text-shadow: 2px 2px 0 #3a3a00;
+  animation: mc-splash 0.8s 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both, mc-splash-w 1.2s 1.3s ease-in-out infinite;
+  margin: 18px 0 26px;
+}
+
+@keyframes mc-splash-in {
+  from { transform: rotate(-4deg) scale(0); }
+}
+@keyframes mc-splash-w {
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50% { transform: rotate(-4deg) scale(1.07); }
+}
+
+.mc-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(460px, 84vw);
+  animation: fx-rise 0.7s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mc-btn {
+  position: relative;
+  font-family: var(--f-pixel2);
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow: 2px 2px 0 #3f3f3f;
+  padding: 13px 16px;
+  background: linear-gradient(#7a7a7a, #5f5f5f);
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 #a8a8a8, inset -2px -2px 0 #464646;
+  transition: transform 0.06s, filter 0.15s;
+}
+
+.mc-btn:hover,
+.mc-btn:focus-visible {
+  filter: brightness(1.15);
+  background: linear-gradient(#6a8658, #51684a);
+  outline: none;
+}
+
+.mc-btn:active {
+  transform: translateY(2px) scale(0.99);
+  box-shadow: inset -2px -2px 0 #a8a8a8, inset 2px 2px 0 #464646;
+}
+
+.mc-fineprint {
+  margin-top: auto;
+  margin-bottom: 14px;
+  font-family: var(--f-pixel2);
+  font-size: 9px;
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+  opacity: 0.85;
+  padding: 0 12px;
+}
+
+/* ── in-world HUD ── */
+.mc-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  mix-blend-mode: difference;
+  z-index: 5;
+  animation: mc-cross 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes mc-cross {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.12); }
+}
+
+.mc-hearts {
+  position: absolute;
+  left: 14px;
+  bottom: 92px;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  max-width: 260px;
+}
+
+.mc-heart {
+  width: 18px;
+  height: 17px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Crect x='1' y='1' width='3' height='2' fill='%23e02d2d'/%3E%3Crect x='5' y='1' width='3' height='2' fill='%23e02d2d'/%3E%3Crect width='9' height='3' y='3' fill='%23e02d2d'/%3E%3Crect width='7' height='1' x='1' y='6' fill='%23e02d2d'/%3E%3Crect width='5' height='1' x='2' y='7' fill='%23e02d2d'/%3E%3Crect width='3' height='1' x='3' y='8' fill='%23e02d2d'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23ff9a9a'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%237c0000'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%237c0000'/%3E%3C/svg%3E") center/contain no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Crect x='1' y='1' width='3' height='2' fill='%23565656'/%3E%3Crect x='5' y='1' width='3' height='2' fill='%23565656'/%3E%3Crect width='9' height='3' y='3' fill='%23565656'/%3E%3Crect width='7' height='1' x='1' y='6' fill='%23565656'/%3E%3Crect width='5' height='1' x='2' y='7' fill='%23565656'/%3E%3Crect width='3' height='1' x='3' y='8' fill='%23565656'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation: mc-heart-pop 0.4s ease both;
+}
+
+.mc-heart.r {
+  filter: brightness(0.85);
+}
+
+@keyframes mc-heart-pop {
+  from { transform: scale(1.6); }
+}
+
+.mc-xp {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 86px;
+  z-index: 5;
+  width: min(380px, 60vw);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.mc-xp-level {
+  flex: 0 0 auto;
+  font-family: var(--f-pixel);
+  font-size: 12px;
+  color: #7ee06a;
+  text-shadow: 2px 2px 0 #1f3d15;
+  margin-bottom: -2px;
+}
+
+.mc-xp-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid #000;
+  overflow: hidden;
+}
+
+.mc-xp-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#9dff57, #43a91e);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5);
+  transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mc-hotbar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 26px;
+  z-index: 5;
+  display: flex;
+  gap: 0;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 3px;
+  border: 2px solid rgba(0, 0, 0, 0.5);
+}
+
+.mc-slot {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: #8b8b8b;
+  box-shadow: inset 2px 2px 0 #565656, inset -2px -2px 0 #ffffff55;
+  border: none;
+}
+
+.mc-slot .mc-sprite {
+  width: 32px;
+  height: 32px;
+  transition: transform 0.15s cubic-bezier(0.2, 1.6, 0.4, 1);
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.35));
+}
+
+.mc-slot:hover .mc-sprite {
+  transform: scale(1.18) translateY(-2px);
+}
+
+.mc-slot.cur {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+.mc-slot.cur .mc-sprite {
+  transform: scale(1.28) translateY(-4px);
+}
+
+.mc-slot-n {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-family: var(--f-pixel2);
+  font-size: 8px;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+  opacity: 0.65;
+}
+
+.mc-stack {
+  position: absolute;
+  bottom: 1px;
+  right: 4px;
+  font-family: var(--f-pixel);
+  font-size: 8px;
+  color: #fff;
+  text-shadow: 2px 2px 0 #3f3f00;
+}
+
+.mc-held {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 96px;
+  z-index: 5;
+  text-align: center;
+  animation: mc-held 0.5s ease both;
+  pointer-events: none;
+}
+
+.mc-held strong {
+  display: block;
+  font-family: var(--f-pixel2);
+  font-size: 12px;
+  color: #fff;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7);
+}
+
+.mc-held span {
+  font-family: var(--f-pixel2);
+  font-size: 9px;
+  opacity: 0.85;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.7);
+}
+
+@keyframes mc-held {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+}
+
+/* ── inventory / crafting GUI panels ── */
+.mc-gui {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  background: #c6c6c6;
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0 #fefeff, inset -2px -2px 0 #555, 0 20px 50px rgba(0, 0, 0, 0.5);
+  padding: 12px;
+  animation: mc-gui-in 0.25s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  color: #2b2b2b;
+}
+
+@keyframes mc-gui-in {
+  from { transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
+}
+
+.mc-gui-title {
+  font-family: var(--f-pixel2);
+  font-size: 11px;
+  color: #3f3f3f;
+  margin-bottom: 10px;
+}
+
+.mc-gui-inv .mc-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 46px);
+  gap: 3px;
+}
+
+.mc-gui-inv .mc-slot {
+  width: 46px;
+  height: 46px;
+}
+
+.mc-gui-inv .mc-slot .mc-sprite {
+  width: 28px;
+  height: 28px;
+}
+
+.mc-gui-inv .mc-slot.empty {
+  background: #8b8b8b;
+  opacity: 0.85;
+}
+
+.mc-hover {
+  min-height: 84px;
+  margin-top: 10px;
+}
+
+.mc-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #130013;
+  border: 2px solid #2d2a5e;
+  box-shadow: 0 0 0 1px #000, 4px 4px 0 rgba(0, 0, 0, 0.35);
+  padding: 8px 10px;
+  animation: fx-rise 0.18s ease both;
+}
+
+.mc-tooltip strong {
+  font-family: var(--f-pixel2);
+  font-size: 11px;
+  color: #fff;
+}
+
+.mc-tooltip span {
+  font-family: var(--f-pixel2);
+  font-size: 9px;
+  color: #9aa0c0;
+}
+
+.mc-tooltip em {
+  font-family: var(--f-pixel2);
+  font-size: 9px;
+  color: #b0b8d8;
+  line-height: 1.5;
+}
+
+.mc-tip-cta {
+  color: #ffe97a !important;
+}
+
+.mc-empty-note {
+  font-family: var(--f-pixel2);
+  font-size: 9px;
+  color: #555;
+}
+
+.mc-craft {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.mc-grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 58px);
+  gap: 3px;
+}
+
+.mc-grid3 .mc-slot {
+  width: 58px;
+  height: 58px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mc-ing {
+  font-family: var(--f-pixel2);
+  font-size: 7px;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.mc-arrow {
+  font-size: 22px;
+  color: #3f3f3f;
+  transition: transform 0.3s, color 0.3s;
+}
+
+.mc-arrow.go {
+  transform: translateX(6px) scale(1.2);
+  color: #1f7a1f;
+}
+
+.mc-out {
+  width: 66px !important;
+  height: 66px !important;
+}
+
+.mc-out.pop {
+  animation: mc-pop 0.4s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+@keyframes mc-pop {
+  from { transform: scale(0.6) rotate(-8deg); }
+}
+
+.mc-recipe-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  font-family: var(--f-pixel2);
+  font-size: 9px;
+  color: #3f3f3f;
+}
+
+.mc-recipe-nav button {
+  font: inherit;
+  text-decoration: underline;
+  color: #1a1a1a;
+}
+
+/* ── save & quit ── */
+.mc-quit {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  animation: pd-fade 0.3s ease both;
+}
+
+.mc-quit h3 {
+  font-family: var(--f-pixel2);
+  font-size: 18px;
+  color: #fff;
+  text-shadow: 2px 2px 0 #3f3f3f;
+}
+
+.mc-savebar {
+  width: min(420px, 70vw);
+  height: 10px;
+  background: #000;
+  border: 2px solid #fff;
+  overflow: hidden;
+}
+
+.mc-savebar i {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: #6a8658;
+  animation: fx-drift 1.4s linear infinite alternate;
+}
+
+.mc-quit p {
+  font-family: var(--f-pixel2);
+  font-size: 9px;
+  opacity: 0.8;
+}
+
+.mc-quit-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, 70vw);
+}
+
+/* boot: fade from black like chunk loading */
+.gm-boot-minecraft {
+  background: #000;
+}
+
+/* detail overlay skin: stone GUI */
+.pd-minecraft .pd-panel {
+  background: #c6c6c6;
+  border: 3px solid #000;
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 #fefeff, inset -2px -2px 0 #555, 0 20px 50px rgba(0, 0, 0, 0.6);
+  color: #2b2b2b;
+  font-family: var(--f-pixel2);
+}
+
+.pd-minecraft .pd-title {
+  font-family: var(--f-pixel);
+  font-size: 15px;
+  color: #1a1a1a;
+}
+
+.pd-minecraft .pd-kind {
+  color: #4a4a4a;
+}
+
+.pd-minecraft .pd-para {
+  font-family: var(--f-pixel2);
+  font-size: 10px;
+  line-height: 1.9;
+}
+
+.pd-minecraft .pd-fact dt {
+  color: #4a4a4a;
+  font-family: var(--f-pixel2);
+}
+
+.pd-minecraft .pd-links a {
+  font-family: var(--f-pixel2);
+  color: #1a3fae;
+}
+
+.pd-minecraft .pd-close {
+  color: #1a1a1a;
+}
+
+@media (max-width: 860px) {
+  .mc-gui-inv .mc-grid {
+    grid-template-columns: repeat(6, 44px);
+  }
+  .mc-hearts {
+    bottom: 96px;
+  }
+  .mc-xp {
+    bottom: 90px;
+    width: 70vw;
+  }
+  .mc-held {
+    display: none;
+  }
+}

@@ -6,8 +6,26 @@
 
 :root {
   --mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, "Courier New", monospace;
-  --serif: "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --serif: "Spectral", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* game typography — one display world per interface */
+  --f-cinzel: "Cinzel", "Times New Roman", serif;
+  --f-pixel: "Press Start 2P", monospace;
+  --f-pixel2: "Silkscreen", monospace;
+  --f-term: "VT323", monospace;
+  --f-tech: "Rajdhani", sans-serif;
+  --f-tech2: "Chakra Petch", sans-serif;
+  --f-cond: "Teko", sans-serif;
+  --f-ui: "Archivo", sans-serif;
+  --f-black: "Anton", sans-serif;
+  --f-cond2: "Saira Condensed", sans-serif;
+  --f-wide: "Michroma", sans-serif;
+  --f-bubbly: "Titan One", cursive;
+  --f-impact: "Russo One", sans-serif;
+  --f-bungee: "Bungee", sans-serif;
+  --f-old: "IM Fell English", serif;
+  --f-gothic: "MedievalSharp", "IM Fell English", serif;
 }
 
 html,
@@ -17,7 +35,7 @@ body,
 }
 
 body {
-  background: #0b0e14;
+  background: #06080c;
   color: #e8e6e3;
   font-family: var(--sans);
   overflow: hidden;
@@ -36,107 +54,187 @@ a {
   color: inherit;
 }
 
-/* ── Game shell chrome (shared by all interfaces) ─────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
-.game {
+/* ── Game frame ─────────────────────────────────────────────────────────
+   Every interface fills the viewport and draws its own diegetic HUD.
+   The frame only guarantees: boot overlay, watermark, exit affordance. */
+
+.gm {
   position: fixed;
   inset: 0;
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
 }
 
-.game-bar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 8px 14px;
-  background: rgba(0, 0, 0, 0.55);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  flex: 0 0 auto;
-  z-index: 5;
+.gm-world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
-.game-exit {
+.gm-mark {
+  position: absolute;
+  bottom: 9px;
+  right: 14px;
+  z-index: 9;
   font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  padding: 5px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 3px;
-  opacity: 0.85;
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  opacity: 0.34;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
-.game-exit:hover,
-.game-exit:focus-visible {
+.gm-exit {
+  position: absolute;
+  z-index: 12;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.gm-exit:hover,
+.gm-exit:focus-visible {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.12);
   outline: none;
 }
 
-.game-title {
+.gm-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 10;
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  min-width: 0;
-}
-
-.game-name {
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 14px;
+  gap: 16px;
+  align-items: center;
   white-space: nowrap;
 }
 
-.game-screen {
-  font-family: var(--mono);
-  font-size: 11px;
-  opacity: 0.65;
-  white-space: nowrap;
-}
-
-.game-branding {
-  margin-left: auto;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  opacity: 0.45;
-  white-space: nowrap;
-}
-
-.game-body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
-
-.game-hints {
-  flex: 0 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  padding: 6px 14px;
-  background: rgba(0, 0, 0, 0.55);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+.gm-key {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  padding: 0 6px;
+  margin-right: 6px;
   font-family: var(--mono);
   font-size: 10.5px;
-  opacity: 0.8;
 }
 
-.hint kbd {
-  font-family: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 3px;
-  padding: 0 4px;
-  margin-right: 4px;
+/* boot / power-on wipe (per-theme art lives in each game css) */
+.gm-boot {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  animation: gm-boot 0.9s ease-out 0.05s forwards;
 }
 
-/* ── Shared project detail overlay ────────────────────────────────────── */
+@keyframes gm-boot {
+  0% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ── shared FX utilities (layered by game css) ─────────────────────────── */
+
+.fx-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.05) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: overlay;
+  z-index: 6;
+}
+
+.fx-vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+@keyframes fx-flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.82; }
+  94% { opacity: 1; }
+  97% { opacity: 0.9; }
+  98% { opacity: 1; }
+}
+
+@keyframes fx-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes fx-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes fx-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes fx-rise {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fx-sweep {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(260%); }
+}
+
+/* stagger helper: children animate up on screen switch */
+.stg > * {
+  animation: fx-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stg > *:nth-child(1) { animation-delay: 0.02s; }
+.stg > *:nth-child(2) { animation-delay: 0.07s; }
+.stg > *:nth-child(3) { animation-delay: 0.12s; }
+.stg > *:nth-child(4) { animation-delay: 0.17s; }
+.stg > *:nth-child(5) { animation-delay: 0.22s; }
+.stg > *:nth-child(6) { animation-delay: 0.27s; }
+.stg > *:nth-child(7) { animation-delay: 0.32s; }
+.stg > *:nth-child(8) { animation-delay: 0.37s; }
+.stg > *:nth-child(9) { animation-delay: 0.42s; }
+.stg > *:nth-child(10) { animation-delay: 0.47s; }
+.stg > *:nth-child(11) { animation-delay: 0.52s; }
+.stg > *:nth-child(12) { animation-delay: 0.57s; }
+
+/* ── Shared project detail overlay base ───────────────────────────────── */
 
 .pd {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 45;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -147,6 +245,12 @@ a {
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.72);
+  animation: pd-fade 0.35s ease both;
+}
+
+@keyframes pd-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .pd-panel {
@@ -160,6 +264,18 @@ a {
   background: #14181f;
   border: 1px solid rgba(255, 255, 255, 0.25);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  animation: pd-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pd-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .pd-close {
@@ -300,11 +416,8 @@ a {
   opacity: 0.5;
 }
 
-/* Responsive: overlays and chrome stay usable on small screens. */
+/* Responsive: overlays stay usable on small screens. */
 @media (max-width: 720px) {
-  .game-branding {
-    display: none;
-  }
   .pd-panel {
     max-height: 92vh;
     padding: 16px;
@@ -315,5 +428,19 @@ a {
   }
   .pd-fact dt {
     flex: none;
+  }
+}
+
+/* ── motion policy ─────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .gm *,
+  .pd * {
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001s !important;
+  }
+  .gm-boot {
+    display: none;
   }
 }

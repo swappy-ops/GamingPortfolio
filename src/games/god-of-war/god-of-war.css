@@ -1,0 +1,592 @@
+/* ═══ GOD OF WAR ═══ ink-black pause menu: drifting ash, rune tabs with
+   stroke-draw, runic skill tree, constellation realm map. Original art. */
+
+.gm-god-of-war {
+  background:
+    radial-gradient(120% 90% at 50% 0%, #101820, #06090c 60%, #020304);
+  color: #dfe4ea;
+  font-family: var(--f-cinzel), serif;
+}
+
+.gm-god-of-war .gm-exit {
+  top: 16px;
+  right: 22px;
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  color: #b9c4cf;
+}
+
+.gm-god-of-war .gm-mark {
+  color: #8fa0b2;
+}
+
+.gw-ink {
+  position: absolute;
+  inset: 0;
+}
+
+.gw-mist {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 40% at 50% 100%, rgba(120, 150, 180, 0.12), transparent);
+}
+
+.gw-mist.m1 { animation: fx-flicker 11s infinite; }
+.gw-mist.m2 { transform: scaleX(-1); animation: fx-flicker 14s 2s infinite; opacity: 0.6; }
+
+.gw-ash i {
+  position: absolute;
+  top: -2vh;
+  width: 3px;
+  height: 3px;
+  background: #cfd8e0;
+  opacity: 0.5;
+  border-radius: 50%;
+  animation: gw-ashfall linear infinite;
+}
+
+@keyframes gw-ashfall {
+  to {
+    transform: translate3d(8vw, 104vh, 0) rotate(200deg);
+    opacity: 0;
+  }
+}
+
+/* ── rune rail ── */
+.gw-rail {
+  position: absolute;
+  z-index: 8;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.gw-rune {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #6f7d8c;
+  transition: color 0.3s;
+}
+
+.gw-rune-mark {
+  width: 26px;
+  height: 26px;
+}
+
+.gw-rune-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s ease, filter 0.3s;
+}
+
+.gw-rune span {
+  font-size: 12px;
+  letter-spacing: 0.5em;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.gw-rune:hover {
+  color: #cdd6df;
+}
+
+.gw-rune.on {
+  color: #f0f3f6;
+}
+
+.gw-rune.on span {
+  opacity: 1;
+  transform: none;
+}
+
+.gw-rune.on path {
+  stroke-dasharray: 60;
+  animation: gw-rune-draw 0.8s ease both, gw-rune-glow 2.6s ease-in-out 0.8s infinite;
+  filter: drop-shadow(0 0 6px rgba(200, 220, 240, 0.7));
+}
+
+@keyframes gw-rune-draw {
+  from { stroke-dashoffset: 60; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes gw-rune-glow {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(200, 220, 240, 0.4)); }
+  50% { filter: drop-shadow(0 0 12px rgba(200, 220, 240, 0.9)); }
+}
+
+/* ── body ── */
+.gw-body {
+  position: absolute;
+  z-index: 7;
+  left: 130px;
+  right: 40px;
+  top: 60px;
+  bottom: 56px;
+  overflow: auto;
+  animation: gw-page 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gw-page {
+  from { opacity: 0; transform: translateY(16px); letter-spacing: 0.05em; filter: blur(3px); }
+}
+
+.gw-heading {
+  font-weight: 600;
+  font-size: clamp(20px, 3vw, 30px);
+  letter-spacing: 0.62em;
+  color: #eef2f6;
+  position: relative;
+  width: fit-content;
+  padding-bottom: 10px;
+  margin-bottom: 26px;
+  animation: gw-track 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gw-track {
+  from { letter-spacing: 1.2em; opacity: 0; }
+}
+
+.gw-heading::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, #9fb4c8, transparent);
+  transform-origin: left;
+  animation: gw-line 0.9s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gw-line {
+  from { transform: scaleX(0); }
+}
+
+/* status */
+.gw-status {
+  display: flex;
+  gap: 46px;
+  align-items: center;
+}
+
+.gw-axe svg {
+  width: 130px;
+  height: 230px;
+  filter: drop-shadow(0 0 18px rgba(140, 190, 230, 0.25));
+}
+
+.gw-axe .handle {
+  stroke: #8a7a5a;
+  stroke-width: 7;
+}
+
+.gw-axe .head {
+  fill: #5d7285;
+  stroke: #c8d8e8;
+  stroke-width: 2;
+}
+
+.gw-axe .band {
+  stroke: #3d4c5c;
+  stroke-width: 3;
+}
+
+.gw-axe .gem {
+  fill: #8fd0f0;
+  animation: fx-pulse 3s infinite;
+}
+
+.gw-id h3 {
+  font-size: clamp(26px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #f4f7fa;
+  text-shadow: 0 0 30px rgba(180, 200, 220, 0.2);
+}
+
+.gw-alias {
+  margin: 6px 0 14px;
+  font-size: 12px;
+  letter-spacing: 0.34em;
+  color: #8fa0b2;
+}
+
+.gw-lore {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #c3ccd6;
+  max-width: 560px;
+  margin-bottom: 22px;
+}
+
+.gw-meter {
+  margin-bottom: 12px;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: #b9c4cf;
+}
+
+.gw-meter-bar {
+  margin-top: 6px;
+  width: min(420px, 60vw);
+  height: 10px;
+  background: #131c26;
+  border: 1px solid #2c3c4e;
+}
+
+.gw-meter-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b8443a, #d87a4a);
+  box-shadow: 0 0 14px rgba(216, 122, 74, 0.5);
+  transform-origin: left;
+  animation: gw-fill 1.4s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gw-meter-bar.cold i {
+  background: linear-gradient(90deg, #3a6f96, #8fd0f0);
+  box-shadow: 0 0 14px rgba(143, 208, 240, 0.4);
+}
+
+@keyframes gw-fill {
+  from { transform: scaleX(0); }
+}
+
+/* tree */
+.gw-tree-svg {
+  width: 100%;
+  max-width: 780px;
+}
+
+.gw-link {
+  fill: none;
+  stroke: #33445a;
+  stroke-width: 2;
+  stroke-dasharray: 300;
+  animation: gw-grow 1.2s ease both;
+}
+
+@keyframes gw-grow {
+  from { stroke-dashoffset: 300; }
+}
+
+.gw-core {
+  fill: #c8d8e8;
+  filter: drop-shadow(0 0 8px rgba(200, 220, 240, 0.8));
+}
+
+.gw-node {
+  fill: #101820;
+  stroke: #5a7086;
+  stroke-width: 2.5;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.gw-nodelabel {
+  fill: #8fa0b2;
+  font-family: var(--f-cinzel);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-anchor: middle;
+}
+
+.gw-nodelabel.core {
+  fill: #dfe8f0;
+  letter-spacing: 0.4em;
+}
+
+.gw-tree-svg g.on .gw-node {
+  fill: #d87a4a;
+  stroke: #f0c8a0;
+  filter: drop-shadow(0 0 10px rgba(216, 122, 74, 0.9));
+}
+
+.gw-tree-svg g.on .gw-link {
+  stroke: #d87a4a;
+}
+
+.gw-tree-svg g.on .gw-nodelabel {
+  fill: #f0f3f6;
+}
+
+.gw-moves {
+  margin-top: 8px;
+}
+
+.gw-moves-head {
+  font-size: 13px;
+  letter-spacing: 0.36em;
+  color: #b9c4cf;
+  margin-bottom: 14px;
+}
+
+.gw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gw-chip {
+  position: relative;
+  padding: 8px 18px;
+  border: 1px solid #2c3c4e;
+  background: linear-gradient(#0e161e, #0a1016);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: #cfd8e0;
+  transition: all 0.2s;
+}
+
+.gw-chip::before {
+  content: "᛫";
+  color: #d87a4a;
+  margin-right: 8px;
+}
+
+.gw-chip:hover {
+  border-color: #d87a4a;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(216, 122, 74, 0.18);
+}
+
+/* realms */
+.gw-realms {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 30px;
+}
+
+.gw-realm-map {
+  position: relative;
+  min-height: 320px;
+  border: 1px solid #223040;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 22%, #9fb4c8, transparent),
+    radial-gradient(1px 1px at 84% 34%, #9fb4c8, transparent),
+    radial-gradient(1px 1px at 58% 80%, #7a8ea0, transparent),
+    radial-gradient(1.5px 1.5px at 40% 50%, #7a8ea0, transparent),
+    #070c12;
+}
+
+.gw-constel path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgba(159, 180, 200, 0.35);
+  stroke-width: 0.4;
+  stroke-dasharray: 2 1.6;
+  animation: gw-grow 2s ease both;
+}
+
+.gw-realm {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #b9c4cf;
+  transition: color 0.25s;
+}
+
+.gw-star {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  background: #c8d8e8;
+  box-shadow: 0 0 0 0 rgba(200, 220, 240, 0.6);
+  animation: gw-orbit 2.8s ease-out infinite;
+}
+
+@keyframes gw-orbit {
+  0% { box-shadow: 0 0 0 0 rgba(200, 220, 240, 0.5); }
+  70% { box-shadow: 0 0 0 16px rgba(200, 220, 240, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(200, 220, 240, 0); }
+}
+
+.gw-realm span {
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  display: block;
+}
+
+.gw-realm em {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #6f7d8c;
+}
+
+.gw-realm.on {
+  color: #fff;
+}
+
+.gw-realm.on .gw-star {
+  background: #d87a4a;
+}
+
+.gw-realm-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* journal + rows */
+.gw-journal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.gw-jrow {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 4px 14px;
+  text-align: left;
+  padding: 12px 16px;
+  border-left: 2px solid #223040;
+  background: rgba(255, 255, 255, 0.02);
+  color: #b9c4cf;
+  transition: all 0.25s;
+}
+
+.gw-jrow b {
+  color: #e8edf2;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.gw-jrow p {
+  grid-column: 2;
+  font-family: var(--serif);
+  font-size: 13px;
+  line-height: 1.7;
+  color: #8fa0b2;
+}
+
+.gw-jrow span {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #6f7d8c;
+}
+
+.gw-jrow:hover,
+.gw-jrow.on {
+  border-left-color: #d87a4a;
+  background: rgba(216, 122, 74, 0.07);
+}
+
+/* artefacts */
+.gw-art {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.gw-artifact {
+  position: relative;
+  border: 1px solid #2c3c4e;
+  background: linear-gradient(#0e161e, #0a1016);
+  padding: 16px 18px;
+}
+
+.gw-artifact b {
+  display: block;
+  letter-spacing: 0.18em;
+  color: #e8edf2;
+  margin-bottom: 4px;
+}
+
+.gw-artifact span {
+  font-size: 12px;
+  color: #8fa0b2;
+  letter-spacing: 0.06em;
+}
+
+.gw-seal {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 26px;
+  font-style: normal;
+  color: rgba(216, 122, 74, 0.5);
+}
+
+/* keys */
+.gw-keys {
+  position: absolute;
+  z-index: 8;
+  bottom: 16px;
+  left: 130px;
+  display: flex;
+  gap: 30px;
+  font-size: 10px;
+  letter-spacing: 0.36em;
+  color: #6f7d8c;
+}
+
+/* boot: ink bleeds away */
+.gm-boot-god-of-war {
+  background: #020304;
+  mask-image: radial-gradient(circle at 50% 45%, transparent 20%, #000 60%);
+}
+
+/* saga entry skin */
+.pd-god-of-war .pd-panel {
+  background: linear-gradient(#0e161e, #070c12);
+  border: 1px solid #2c3c4e;
+  border-radius: 0;
+  font-family: var(--serif);
+}
+
+.pd-god-of-war .pd-title {
+  font-family: var(--f-cinzel);
+  letter-spacing: 0.2em;
+  color: #eef2f6;
+}
+
+.pd-god-of-war .pd-kind {
+  color: #d87a4a;
+  letter-spacing: 0.44em;
+}
+
+.pd-god-of-war .pd-links a {
+  color: #8fd0f0;
+}
+
+@media (max-width: 860px) {
+  .gw-rail {
+    left: 8px;
+    gap: 18px;
+  }
+  .gw-body {
+    left: 64px;
+    right: 12px;
+  }
+  .gw-status {
+    flex-direction: column;
+  }
+  .gw-realms,
+  .gw-journal {
+    grid-template-columns: 1fr;
+  }
+  .gw-keys {
+    left: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}

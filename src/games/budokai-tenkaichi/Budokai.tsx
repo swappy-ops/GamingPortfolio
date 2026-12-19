@@ -1,214 +1,213 @@
 import { useState } from "react";
-import { GameShell } from "../../components/GameShell";
+import { GameFrame } from "../../components/GameFrame";
 import { ProjectDetail } from "../../components/ProjectDetail";
-import { useGameKeys } from "../../components/keys";
+import { move, useGameKeys } from "../../components/keys";
 import {
-  CERTIFICATIONS,
   DISCIPLINES,
-  EDUCATION,
-  PERSONAL,
   PROJECTS,
   SKILLS,
-  TIMELINE,
+  WRITING,
   type SharedProject,
 } from "../../data/portfolio";
+import "./budokai.css";
 
 /**
- * BUDOKAI TENKAICHI — character-select roster.
- * The five disciplines are selectable fighters with stats taken only from the
- * archive (recorded counts). Battle records are the projects of that
- * discipline's category; training records are the skill groups.
- * No power levels are invented.
+ * BUDOKAI TENKAICHI 3 — the character select: a carousel of fighters whose
+ * stats are literally record counts, an aura that flares on the chosen
+ * card, slam-in italic names, speed-line energy backdrop and a battle
+ * record screen of the archive's projects. Nothing powered-up is invented.
  */
 
-export function BudokaiGame({ onExit }: { onExit: () => void }) {
-  const [rosterSel, setRosterSel] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [mode, setMode] = useState<"battles" | "training" | null>(null);
-  const [sel, setSel] = useState(0);
-  const [open, setOpen] = useState<SharedProject | null>(null);
+type Fighter = {
+  id: string;
+  name: string;
+  tag: string;
+  power: number; // recorded entries only
+  detail: string;
+  aura: string;
+};
 
-  const fighter = DISCIPLINES[rosterSel];
-  const battles =
-    fighter.title === "Practice"
-      ? PROJECTS // practice draws on every recorded piece of work
-      : fighter.title === "Interface"
-        ? PROJECTS.filter((p) => p.category === "Products & Systems")
-        : fighter.title === "Research"
-          ? PROJECTS.filter((p) => p.category === "Research & Community")
-          : fighter.title === "Sound"
-            ? PROJECTS.filter((p) => p.category === "Creative Practice")
-            : []; // writing battles are the 66 pieces, listed as records not projects
+const FIGHTERS: Fighter[] = [
+  ...DISCIPLINES.map((d, i) => ({
+    id: `disc-${d.title}`,
+    name: d.title.toUpperCase(),
+    tag: ["TYPE: INTERFACE", "TYPE: LEADERSHIP", "TYPE: SOUND", "TYPE: RESEARCH", "TYPE: WORD"][i],
+    power: d.count,
+    detail: d.note,
+    aura: ["#ffb02e", "#5ac8fa", "#ff6b5e", "#8ee06a", "#c58cf0"][i],
+  })),
+  ...SKILLS.map((g, i) => ({
+    id: `skill-${g.label}`,
+    name: g.label.toUpperCase().split(" ").slice(0, 2).join(" "),
+    tag: "SUPPORT CLASS",
+    power: g.items.length,
+    detail: g.items.slice(0, 6).join(" · "),
+    aura: ["#5ac8fa", "#ff6b5e", "#c58cf0", "#8ee06a", "#ffb02e"][i],
+  })),
+];
+
+export function BudokaiGame({ onExit }: { onExit: () => void }) {
+  const [sel, setSel] = useState(0);
+  const [records, setRecords] = useState(false);
+  const [open, setOpen] = useState<SharedProject | null>(null);
+  const [selected, setSelected] = useState<Fighter | null>(null);
+  const f = FIGHTERS[sel];
+  const maxP = Math.max(...FIGHTERS.map((x) => x.power));
 
   useGameKeys((e) => {
     if (open) {
-      if (e.key === "Escape" || e.key === "Enter" || e.key === "Backspace") {
+      if (e.key === "Escape" || e.key === "Enter") {
         setOpen(null);
         return true;
       }
       return false;
     }
-    if (selected === null) {
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
-        const d = e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1;
-        setRosterSel((r) => (r + d + DISCIPLINES.length) % DISCIPLINES.length);
+    if (selected && !records) {
+      if (e.key === "Enter") {
+        setSelected(null);
         return true;
       }
-      if (e.key === "Enter" || e.key === " ") {
-        setSelected(rosterSel);
-        setMode("battles");
-        setSel(0);
+      if (e.key === "Escape") {
+        setSelected(null);
         return true;
       }
-      return false;
-    }
-    if (e.key === "b" || e.key === "t") {
-      setMode(e.key === "b" ? "battles" : "training");
-      setSel(0);
       return true;
     }
-    if (e.key === "Backspace") {
-      if (mode) setMode(null);
-      else setSelected(null);
+    if (records) {
+      if (e.key === "ArrowUp") { setPsel((v) => move(v, -1, PROJECTS.length)); return true; }
+      if (e.key === "ArrowDown") { setPsel((v) => move(v, 1, PROJECTS.length)); return true; }
+      if (e.key === "Enter") {
+        setOpen(PROJECTS[psel]);
+        return true;
+      }
+      if (e.key === "b" || e.key === "B" || e.key === "Escape") {
+        setRecords(false);
+        return true;
+      }
       return true;
     }
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-      const len = mode === "battles" ? Math.max(battles.length, 1) : SKILLS.length;
-      setSel((s) => (s + (e.key === "ArrowDown" ? 1 : -1) + len) % len);
+    if (e.key === "ArrowLeft") { setSel((s) => move(s, -1, FIGHTERS.length)); return true; }
+    if (e.key === "ArrowRight") { setSel((s) => move(s, 1, FIGHTERS.length)); return true; }
+    if (e.key === "b" || e.key === "B") {
+      setRecords(true);
       return true;
     }
-    if (e.key === "Enter" && mode === "battles" && battles[sel]) {
-      setOpen(battles[sel]);
+    if (e.key === "Enter") {
+      setSelected(f);
       return true;
     }
     return false;
   });
 
-  if (selected !== null) {
-    const f = DISCIPLINES[selected];
-    return (
-      <GameShell
-        theme="bt"
-        title="Budokai Tenkaichi"
-        screen={`FIGHTER — ${f.title.toUpperCase()}`}
-        hints={["B battle records", "T training records", "↑↓ move list", "Enter inspect", "Backspace back", "Esc exit"]}
-        onExit={onExit}
-      >
-        <div className="bt-stage">
-          <div className="bt-fighter">
-            <div className="bt-portrait">
-              <span className="bt-portrait-no">{f.no}</span>
-            </div>
-            <div className="bt-fname">{f.title.toUpperCase()}</div>
-            <div className="bt-fnote">{f.note}</div>
-            <div className="bt-stats">
-              <div className="bt-stat">
-                <span className="bt-k">RECORDED ENTRIES</span>
-                <span className="bt-v">{f.count}</span>
-              </div>
-              <div className="bt-stat">
-                <span className="bt-k">BATTLE RECORDS</span>
-                <span className="bt-v">{mode === "battles" ? battles.length : f.count}</span>
-              </div>
-              <div className="bt-stat">
-                <span className="bt-k">POWER LEVEL</span>
-                <span className="bt-v dim">NOT INVENTED</span>
-              </div>
-            </div>
-            <div className="bt-modes">
-              <button className={`bt-mode ${mode === "battles" ? "on" : ""}`} onClick={() => { setMode("battles"); setSel(0); }}>
-                BATTLE RECORDS
-              </button>
-              <button className={`bt-mode ${mode === "training" ? "on" : ""}`} onClick={() => { setMode("training"); setSel(0); }}>
-                TRAINING RECORDS
-              </button>
-              <button className="bt-mode" onClick={() => { setSelected(null); setMode(null); }}>
-                ◂ ROSTER
-              </button>
-            </div>
-          </div>
-
-          <div className="bt-list">
-            {mode === "battles" ? (
-              <>
-                <div className="bt-list-label">BATTLE RECORDS — {battles.length} ENTRIES</div>
-                {battles.map((p, i) => (
-                  <button
-                    key={p.id}
-                    className={`bt-row ${i === sel ? "on" : ""}`}
-                    onClick={() => {
-                      setSel(i);
-                      setOpen(p);
-                    }}
-                  >
-                    <span className="bt-row-name">{p.title}</span>
-                    <span className="bt-row-sub">{p.category} · {p.date ?? p.year} · {p.badge ?? "recorded"}</span>
-                  </button>
-                ))}
-                {battles.length === 0 ? (
-                  <p className="bt-note">The Writing discipline’s battles are the 66 titled pieces — read them in the original portfolio’s Writing section.</p>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <div className="bt-list-label">TRAINING RECORDS — SKILL GROUPS</div>
-                {SKILLS.map((g, i) => (
-                  <div key={g.label} className={`bt-row ${i === sel ? "on" : ""}`}>
-                    <span className="bt-row-name">{g.label}</span>
-                    <span className="bt-row-sub">{g.items.join(" · ")}</span>
-                  </div>
-                ))}
-              </>
-            )}
-          </div>
-        </div>
-        {open ? <ProjectDetail project={open} theme="bt" onClose={() => setOpen(null)} extra="BATTLE RECORD" /> : null}
-      </GameShell>
-    );
-  }
+  const [psel, setPsel] = useState(0);
 
   return (
-    <GameShell
-      theme="bt"
-      title="Budokai Tenkaichi"
-      screen="CHARACTER SELECT"
-      hints={["←→↑↓ pick fighter", "Enter select", "Esc exit"]}
-      onExit={onExit}
-    >
-      <div className="bt-select">
-        <div className="bt-head">
-          <div className="bt-heading">CHARACTER SELECT — DISCIPLINES AS FIGHTERS</div>
-          <div className="bt-sub">{PERSONAL.name} · {PERSONAL.headline}</div>
-        </div>
-        <div className="bt-roster">
-          {DISCIPLINES.map((d, i) => (
+    <GameFrame theme="budokai-tenkaichi" label="Budokai Tenkaichi character select" exitText="ESC · EXIT" onExit={onExit}>
+      <div className="bt-energy" aria-hidden="true">
+        <div className="bt-rays" />
+        <div className="bt-floor" />
+        <div className="bt-velvet" />
+      </div>
+
+      <h2 className="bt-banner">
+        <span className="bt-kicker">SELECT YOUR FIGHTER</span>
+        DISCIPLINE CLASH — TENKAICHI EDITION
+      </h2>
+
+      {/* carousel */}
+      <div className="bt-carousel">
+        {FIGHTERS.map((x, i) => {
+          const off = i - sel;
+          return (
             <button
-              key={d.title}
-              className={`bt-slot ${i === rosterSel ? "sel" : ""}`}
-              onClick={() => setRosterSel(i)}
-              onDoubleClick={() => {
-                setSelected(i);
-                setMode("battles");
-                setSel(0);
+              key={x.id}
+              className={`bt-card ${i === sel ? "on" : ""}`}
+              style={{
+                transform: `translateX(calc(-50% + ${(off * 118) % (FIGHTERS.length * 118)}px)) scale(${i === sel ? 1 : 0.82})`,
+                zIndex: i === sel ? 5 : 1,
+                opacity: Math.abs(off) > 3 ? 0 : 1,
+                ["--aura" as never]: x.aura,
               }}
+              onClick={() => setSel(i)}
             >
-              <span className="bt-slot-no">{d.no}</span>
-              <span className="bt-slot-name">{d.title.toUpperCase()}</span>
+              <span className="bt-avatar" aria-hidden="true">
+                <i className="bt-silhouette" />
+                <i className="bt-glow" />
+              </span>
+              <b>{x.name}</b>
+              <span className="bt-power">
+                <label>RECORDS</label>
+                <i><u style={{ width: `${(x.power / maxP) * 100}%` }} /></i>
+                <em>{x.power}</em>
+              </span>
             </button>
-          ))}
+          );
+        })}
+      </div>
+
+      {/* selected fighter info */}
+      <div className="bt-info" key={f.id}>
+        <div className="bt-name" data-slam>
+          <b style={{ ["--aura" as never]: f.aura }}>{f.name}</b>
+          <span>{f.tag}</span>
         </div>
-        <div className="bt-preview">
-          <div className="bt-fname">{DISCIPLINES[rosterSel].title.toUpperCase()}</div>
-          <div className="bt-fnote">{DISCIPLINES[rosterSel].note}</div>
-          <div className="bt-quip">RECORDED ENTRIES: {DISCIPLINES[rosterSel].count}</div>
-          <button className="bt-start" onClick={() => { setSelected(rosterSel); setMode("battles"); setSel(0); }}>
-            SELECT FIGHTER — ENTER ▸
-          </button>
-        </div>
-        <div className="bt-foot">
-          TRAINING GROUNDS: {SKILLS.length} skill groups · SCHOOLING: {EDUCATION.length} entries · CERTIFICATION: {CERTIFICATIONS.length} (resume-listed) · TIMELINE: {TIMELINE.length} recorded milestones
+        <p className="bt-desc">{f.detail}</p>
+        <div className="bt-vitals">
+          <span><label>RECORDED ENTRIES</label><i>{f.power}</i></span>
+          <span><label>RANK BASIS</label><i>ARCHIVE COUNT — NO INVENTED POWER LEVELS</i></span>
+          <span><label>BATTLE RECORD</label><i>PRESS B</i></span>
         </div>
       </div>
-    </GameShell>
+
+      {/* select confirmation slam */}
+      {selected ? (
+        <div className="bt-vs">
+          <div className="bt-vs-flash" />
+          <h3>
+            {selected.name}
+            <span>ENTERS THE TENKAICHI TOURNAMENT</span>
+          </h3>
+          <p>
+            “{selected.detail}”
+            <br />
+            <em>— every number above came straight from the archive. ENTER to close.</em>
+          </p>
+        </div>
+      ) : null}
+
+      {/* battle records */}
+      {records ? (
+        <div className="bt-records">
+          <div className="bt-records-head">
+            BATTLE RECORD — {PROJECTS.length} MATCHES · {WRITING.length} EXHIBITION ROUNDS (WRITING)
+          </div>
+          <ul>
+            {PROJECTS.map((p, i) => (
+              <li key={p.id}>
+                <button
+                  className={i === psel ? "on" : ""}
+                  onClick={() => setOpen(p)}
+                >
+                  <b>VS {p.title.toUpperCase()}</b>
+                  <span>{p.category}</span>
+                  <i>{p.date ?? p.year}</i>
+                  <u>{p.status === "live" ? "WIN" : p.badge ?? "RECORDED"}</u>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="bt-records-foot">↑↓ MOVE · ENTER HIGHLIGHT REEL · B BACK</div>
+        </div>
+      ) : null}
+
+      <div className="bt-keys">
+        <span>←→ CYCLE</span>
+        <span>⏎ LOCK IN</span>
+        <span>B BATTLE RECORD</span>
+        <span>ESC EXIT</span>
+      </div>
+
+      {open ? <ProjectDetail project={open} theme="budokai-tenkaichi" onClose={() => setOpen(null)} extra="HIGHLIGHT REEL" /> : null}
+    </GameFrame>
   );
 }
