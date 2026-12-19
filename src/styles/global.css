@@ -1,0 +1,319 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, "Courier New", monospace;
+  --serif: "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sans: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: #0b0e14;
+  color: #e8e6e3;
+  font-family: var(--sans);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+/* ── Game shell chrome (shared by all interfaces) ─────────────────────── */
+
+.game {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.55);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  flex: 0 0 auto;
+  z-index: 5;
+}
+
+.game-exit {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+  opacity: 0.85;
+}
+
+.game-exit:hover,
+.game-exit:focus-visible {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+}
+
+.game-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.game-name {
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.game-screen {
+  font-family: var(--mono);
+  font-size: 11px;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
+.game-branding {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  opacity: 0.45;
+  white-space: nowrap;
+}
+
+.game-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.game-hints {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 6px 14px;
+  background: rgba(0, 0, 0, 0.55);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  opacity: 0.8;
+}
+
+.hint kbd {
+  font-family: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 3px;
+  padding: 0 4px;
+  margin-right: 4px;
+}
+
+/* ── Shared project detail overlay ────────────────────────────────────── */
+
+.pd {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.pd-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.pd-panel {
+  position: relative;
+  width: min(720px, 100%);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 26px;
+  border-radius: 6px;
+  background: #14181f;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.pd-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 16px;
+  opacity: 0.7;
+  padding: 4px 8px;
+}
+
+.pd-close:hover {
+  opacity: 1;
+}
+
+.pd-kind {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  opacity: 0.6;
+  margin-bottom: 6px;
+}
+
+.pd-title {
+  font-size: 22px;
+  line-height: 1.2;
+  margin-bottom: 6px;
+  padding-right: 30px;
+}
+
+.pd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  opacity: 0.75;
+  margin-bottom: 10px;
+}
+
+.pd-badge {
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 0 6px;
+}
+
+.pd-status {
+  font-size: 12.5px;
+  font-style: italic;
+  opacity: 0.8;
+  margin-bottom: 10px;
+}
+
+.pd-scroll {
+  overflow: auto;
+  min-height: 0;
+  padding-right: 6px;
+}
+
+.pd-para {
+  font-size: 13.5px;
+  line-height: 1.62;
+  margin-bottom: 10px;
+}
+
+.pd-facts {
+  margin: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.pd-fact {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+}
+
+.pd-fact dt {
+  flex: 0 0 140px;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+  padding-top: 2px;
+}
+
+.pd-fact dd {
+  flex: 1;
+  line-height: 1.5;
+}
+
+.pd-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.pd-links a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-word;
+}
+
+.pd-related {
+  margin-top: 10px;
+  font-size: 12px;
+  opacity: 0.85;
+  line-height: 1.8;
+}
+
+.pd-rel-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.pd-rel {
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  padding: 1px 8px;
+  margin: 2px 6px 2px 0;
+  font-size: 11.5px;
+}
+
+.pd-foot {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  opacity: 0.5;
+}
+
+/* Responsive: overlays and chrome stay usable on small screens. */
+@media (max-width: 720px) {
+  .game-branding {
+    display: none;
+  }
+  .pd-panel {
+    max-height: 92vh;
+    padding: 16px;
+  }
+  .pd-fact {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pd-fact dt {
+    flex: none;
+  }
+}
