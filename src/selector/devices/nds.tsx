@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { GAMES, type GameId } from "../../games/registry";
 import { PERSONAL } from "../../data/portfolio";
-import { AURA, GameArt } from "../icons";
+import { AURA, GameArt, GameIcon } from "../icons";
 import { move, useGameKeys } from "../../components/keys";
 import { sfx } from "../../components/sound";
 import type { DeviceProps } from "../types";
@@ -70,6 +70,21 @@ export function Nds({ onLaunch, onDevice, onAbout }: DeviceProps) {
 
   return (
     <div className="nd">
+      {/* the view out of the bus window the console is riding in */}
+      <div className="nd-bus" aria-hidden="true">
+        <div className="bus-pane">
+          <i className="bus-sky" />
+          <i className="bus-sun" />
+          <i className="bus-hills" />
+          <i className="bus-fields" />
+          <i className="bus-poles" />
+          <i className="bus-wires" />
+          <i className="bus-smudge" />
+        </div>
+        <i className="bus-seal" />
+        <span className="bus-tag">ROUTE 11 · LIBRARY EXPRESS · SEAT BY THE WINDOW</span>
+      </div>
+
       <div className="nd-shell">
         {/* TOP SCREEN */}
         <div className="nd-lid">
@@ -143,7 +158,7 @@ export function Nds({ onLaunch, onDevice, onAbout }: DeviceProps) {
                     }}
                   >
                     {c.gid ? (
-                      <GameArt id={c.gid} style={{ ["--s" as never]: 0.5 }} />
+                      <GameIcon id={c.gid} style={{ ["--s" as never]: 0.66 }} />
                     ) : (
                       <i className="nd-about-art small" />
                     )}

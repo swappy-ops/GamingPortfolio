@@ -94,6 +94,11 @@ export const sfx = {
     sweep(280, 900, 0.16, "sine", 0.03);
     blip(1320, 0.05, "triangle", 0.014, 0.1);
   },
+  /** heavy panel toggle: low thunk plus contact click */
+  clunk() {
+    blip(96, 0.09, "square", 0.05);
+    blip(420, 0.03, "square", 0.02, 0.05);
+  },
   /** interface power-on arpeggio */
   boot() {
     [261, 330, 392, 523].forEach((f, i) => blip(f, 0.13, "sine", 0.032, i * 0.07));

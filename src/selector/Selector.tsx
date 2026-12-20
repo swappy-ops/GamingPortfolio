@@ -43,6 +43,7 @@ export function Selector({ onEnter }: { onEnter: (r: GameId | "landing") => void
   const [flashKey, setFlashKey] = useState(0);
   const [showFlash, setShowFlash] = useState(false);
   const [flip, setFlip] = useState<{ flavor: string; gid: GameId } | null>(null);
+  const [snd, setSnd] = useState(() => soundOn());
   const [toast, setToast] = useState(() => {
     try {
       return !window.localStorage.getItem("gp-console-seen");
@@ -75,7 +76,7 @@ export function Selector({ onEnter }: { onEnter: (r: GameId | "landing") => void
   const switchDevice = useCallback((d: DeviceId) => {
     setDevice((prev) => {
       if (prev === d) return prev;
-      sfx.swap();
+      sfx.clunk();
       setShowFlash(true);
       setFlashKey((k) => k + 1);
       try {
@@ -148,6 +149,16 @@ export function Selector({ onEnter }: { onEnter: (r: GameId | "landing") => void
       {/* console boot flash on swap */}
       {showFlash ? <div key={flashKey} className={`sel-boot sb-${device}`} aria-hidden="true" /> : null}
 
+      {/* shared chassis: screws, hum, loose-contact flicker over every console */}
+      <i className="sel-chassis" aria-hidden="true">
+        <i className="ch-screw c1" />
+        <i className="ch-screw c2" />
+        <i className="ch-screw c3" />
+        <i className="ch-screw c4" />
+        <i className="ch-vent" />
+        <span className="ch-plate">MODEL GP-6 · S/N 11-2026 · ASSEMBLED FROM PUBLIC RECORDS</span>
+      </i>
+
       {/* launch transition, flavoured per console */}
       {flip ? (
         <div className={`sel-flip sf-${flip.flavor}`} aria-hidden="true">
@@ -162,24 +173,43 @@ export function Selector({ onEnter }: { onEnter: (r: GameId | "landing") => void
         </div>
       ) : null}
 
-      {/* swap dock */}
-      <nav className="sel-dock" aria-label="switch selector console">
-        {DEVICES.map((d, i) => (
-          <button
-            key={d.id}
-            className={`sd-btn ${d.id === device ? "on" : ""}`}
-            onClick={() => switchDevice(d.id)}
-            title={`${d.name} · ${d.kind} (press ${i + 1})`}
-          >
-            <DeviceGlyph id={d.id} />
-            <span className="sd-name">{d.name}</span>
-            <u className="sd-key">{i + 1}</u>
-          </button>
-        ))}
-        <i className="sd-div" />
-        <button className="sd-btn sd-a" onClick={() => setAbout(true)} title="about (press ?)">
-          ?
-          <span className="sd-name">About</span>
+      {/* console select switchboard: six labelled toggles on one panel */}
+      <nav className="sel-dock" aria-label="console select switchboard">
+        <i className="dk-screw s1" aria-hidden="true" />
+        <i className="dk-screw s2" aria-hidden="true" />
+        <i className="dk-screw s3" aria-hidden="true" />
+        <i className="dk-screw s4" aria-hidden="true" />
+        <span className="dk-title">CONSOLE SELECT</span>
+        <span className="dk-model">GP-6 SWITCHBOARD · 6×11</span>
+        <div className="dk-bank">
+          {DEVICES.map((d, i) => (
+            <button
+              key={d.id}
+              className={`psw ${d.id === device ? "on" : ""}`}
+              onClick={() => switchDevice(d.id)}
+              title={`${d.name} · ${d.kind} (press ${i + 1})`}
+            >
+              <i className="psw-led" aria-hidden="true" />
+              <span className="psw-boot" aria-hidden="true">
+                <i className="psw-lever" />
+              </span>
+              <span className="psw-lab">{d.name.toLowerCase()}</span>
+              <span className="psw-cap">{i + 1}</span>
+            </button>
+          ))}
+        </div>
+        <span className="dk-warn">⚠ LIVE CAREER DATA · SWITCHS SLOW WHEN COLD</span>
+        <button
+          className={`psw psw-svc ${about ? "on" : ""}`}
+          onClick={() => setAbout((a) => !a)}
+          title="service information (press ?)"
+        >
+          <i className="psw-led" aria-hidden="true" />
+          <span className="psw-boot" aria-hidden="true">
+            <i className="psw-lever" />
+          </span>
+          <span className="psw-lab">service</span>
+          <span className="psw-cap">?</span>
         </button>
       </nav>
 
@@ -191,13 +221,20 @@ export function Selector({ onEnter }: { onEnter: (r: GameId | "landing") => void
         </button>
       ) : null}
 
-      {/* shared about drawer */}
+      {/* shared about drawer, built as a riveted service plate */}
       {about ? (
         <div className="sel-about" role="dialog" aria-label="about this portfolio">
           <div className="sa-back" onClick={() => setAbout(false)} />
           <aside className="sa-panel">
+            <i className="sa-screw a1" aria-hidden="true" />
+            <i className="sa-screw a2" aria-hidden="true" />
+            <i className="sa-screw a3" aria-hidden="true" />
+            <i className="sa-screw a4" aria-hidden="true" />
             <header>
-              <h3>ABOUT THIS BUILD</h3>
+              <div className="sa-head">
+                <h3>SERVICE PLATE</h3>
+                <span>UNIT GP-6 · SIX CONSOLES, ONE ARCHIVE</span>
+              </div>
               <button onClick={() => setAbout(false)} aria-label="close">
                 ×
               </button>
@@ -207,16 +244,18 @@ export function Selector({ onEnter }: { onEnter: (r: GameId | "landing") => void
             </p>
             <p className="sa-note">{SOURCE_NOTE}</p>
 
-            <h4>Selector consoles</h4>
+            <h4>CHANNEL SELECT · KEYS 1–6</h4>
             <ul className="sa-devs">
               {DEVICES.map((d, i) => (
                 <li key={d.id}>
                   <button
+                    className={d.id === device ? "on" : ""}
                     onClick={() => {
                       switchDevice(d.id);
                       setAbout(false);
                     }}
                   >
+                    <i className="sa-led" />
                     <DeviceGlyph id={d.id} />
                     <b>{d.name}</b>
                     <span>{d.kind}</span>
@@ -226,7 +265,7 @@ export function Selector({ onEnter }: { onEnter: (r: GameId | "landing") => void
               ))}
             </ul>
 
-            <h4>Archive</h4>
+            <h4>ORIGINAL DOCUMENTS</h4>
             <p className="sa-links">
               <a href={SOURCE_OF_TRUTH.live} target="_blank" rel="noreferrer">
                 Original portfolio
@@ -238,9 +277,13 @@ export function Selector({ onEnter }: { onEnter: (r: GameId | "landing") => void
                 Source repository
               </a>
             </p>
-            <button className="sa-sound" onClick={() => toggleSound()}>
-              Menu sounds: {soundOn() ? "ON" : "OFF"} (toggle)
-            </button>
+            <div className="sa-row2">
+              <button className="sa-sound" onClick={() => setSnd(toggleSound())}>
+                <i className={`sa-rock ${snd ? "on" : ""}`} aria-hidden="true" />
+                MENU SOUNDS: {snd ? "ON" : "OFF"}
+              </button>
+              <span className="sa-stamp">AS RECORDED · NOT INVENTED</span>
+            </div>
             <p className="sa-disc">
               Original interfaces inspired by the interaction patterns of the named games. No
               game assets, artwork or audio files are used; sounds are synthesised blips.

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { GAMES } from "../../games/registry";
 import { PERSONAL, PROJECTS, WRITING, TIMELINE, isOngoing } from "../../data/portfolio";
-import { AURA, GameArt } from "../icons";
+import { AURA, GameIcon } from "../icons";
 import { move, useGameKeys } from "../../components/keys";
 import type { DeviceProps } from "../types";
 
@@ -67,7 +67,7 @@ export function Vita({ onLaunch }: DeviceProps) {
       {/* live header reacts to focus */}
       <div className="vi-live" key={g.id}>
         <span className="vi-badge" style={{ ["--aura" as never]: AURA[g.id] }}>
-          <GameArt id={g.id} style={{ ["--s" as never]: 1.15 }} />
+          <GameIcon id={g.id} style={{ ["--s" as never]: 1.35 }} />
         </span>
         <div>
           <h2>{g.name}</h2>
@@ -101,7 +101,7 @@ export function Vita({ onLaunch }: DeviceProps) {
               onClick={() => (i === sel ? onLaunch(x.id, "bubble") : setSel(i))}
               aria-label={x.name}
             >
-              <GameArt id={x.id} style={{ ["--s" as never]: 1 }} />
+              <GameIcon id={x.id} style={{ ["--s" as never]: 1.05 }} />
               <b>{x.name}</b>
               <i className="vi-tile-dot" />
             </button>

@@ -65,7 +65,10 @@ export function Psp({ onLaunch, onAbout }: DeviceProps) {
     return () => clearInterval(t);
   }, []);
 
-  const cur = COLUMNS[col].items[Math.min(row, COLUMNS[col].items.length - 1)];
+  const colitems = COLUMNS[col].items;
+  const cur = colitems[Math.min(row, colitems.length - 1)];
+  // keep the focused box in the same lane: rows past the window edge scroll up
+  const shift = Math.max(0, Math.min(row - 2, colitems.length - 6));
 
   const run = (it: XItem) => {
     if (it.gid) onLaunch(it.gid, "flash");
@@ -138,7 +141,7 @@ export function Psp({ onLaunch, onAbout }: DeviceProps) {
               <i />
             </button>
             {i === col ? (
-              <div className="xm-items">
+              <div className="xm-items" style={{ transform: `translateY(${-shift * 58}px)` }}>
                 {c.items.map((it, j) => (
                   <button
                     key={it.label}

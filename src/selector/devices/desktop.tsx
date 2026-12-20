@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { GAMES, type GameId } from "../../games/registry";
 import { PERSONAL, SOURCE_OF_TRUTH } from "../../data/portfolio";
 import { GameArt } from "../icons";
@@ -7,10 +7,10 @@ import { toggleSound, soundOn } from "../../components/sound";
 import type { DeviceProps } from "../types";
 
 /**
- * CONSOLE 1 · "SWAPPY 95" · a retro desktop: icon grid on a teal wallpaper,
- * a README window, a working clock taskbar, a start menu that also switches
- * the other five consoles, and a standby screen. Double-click or Enter
- * launches, like every desktop since 1995.
+ * CONSOLE 1 · "SWAPPY 95" · a retro desktop: drag-in-place icon grid on a teal
+ * wallpaper (positions persist), a README window, a working clock taskbar, a
+ * start menu that also switches the other five consoles, and a standby screen.
+ * Double-click or Enter launches, like every desktop since 1995.
  */
 
 type DItem =
@@ -23,6 +23,17 @@ const ITEMS: DItem[] = [
   { kind: "readme", name: "README.txt" },
   { kind: "net", name: "Archive.url" },
 ];
+
+const POS_KEY = "gp-ds-pos";
+type Pt = { x: number; y: number };
+
+function loadPos(): Record<number, Pt> {
+  try {
+    return JSON.parse(window.localStorage.getItem(POS_KEY) || "{}") as Record<number, Pt>;
+  } catch {
+    return {};
+  }
+}
 
 const CONSOLES = [
   { d: "desktop", n: "Swappy 95 (desktop)" },
@@ -40,6 +51,65 @@ export function Desktop({ onLaunch, onDevice, onAbout }: DeviceProps) {
   const [readme, setReadme] = useState(true);
   const [standby, setStandby] = useState(false);
   const [clock, setClock] = useState(() => new Date());
+  const [pos, setPos] = useState<Record<number, Pt>>(loadPos);
+  const [dragIdx, setDragIdx] = useState(-1);
+  const iconsRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ i: number; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const justDragged = useRef(false);
+
+  // Freeze the flow layout into pixel positions the moment a drag starts,
+  // so every icon can then be placed by hand.
+  const freezeLayout = (): Record<number, Pt> => {
+    if (Object.keys(pos).length) return pos;
+    const box = iconsRef.current;
+    if (!box) return pos;
+    const rect = box.getBoundingClientRect();
+    const next: Record<number, Pt> = {};
+    Array.from(box.children).forEach((el, i) => {
+      const r = (el as HTMLElement).getBoundingClientRect();
+      next[i] = { x: Math.round(r.left - rect.left), y: Math.round(r.top - rect.top) };
+    });
+    setPos(next);
+    return next;
+  };
+
+  const onIconDown = (i: number) => (e: RPointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return;
+    const p = freezeLayout();
+    justDragged.current = false;
+    const cur = p[i] ?? { x: 0, y: 0 };
+    drag.current = { i, sx: e.clientX, sy: e.clientY, ox: cur.x, oy: cur.y, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragIdx(i);
+  };
+
+  const onIconMove = (e: RPointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    const box = iconsRef.current;
+    if (!d || !box) return;
+    const dx = e.clientX - d.sx;
+    const dy = e.clientY - d.sy;
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    d.moved = true;
+    justDragged.current = true;
+    const w = box.clientWidth - 110;
+    const h = box.clientHeight - 96;
+    setPos((p) => ({
+      ...p,
+      [d.i]: { x: Math.max(0, Math.min(w, d.ox + dx)), y: Math.max(0, Math.min(h, d.oy + dy)) },
+    }));
+  };
+
+  const onIconUp = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    setDragIdx(-1);
+    try {
+      window.localStorage.setItem(POS_KEY, JSON.stringify(pos));
+    } catch {
+      /* private mode: this session still drags */
+    }
+  };
 
   useEffect(() => {
     const t = setInterval(() => setClock(new Date()), 1000);
@@ -111,14 +181,26 @@ export function Desktop({ onLaunch, onDevice, onAbout }: DeviceProps) {
         <i className="ds-stars" />
       </div>
 
-      {/* desktop icons */}
-      <div className="ds-icons">
+      {/* desktop icons: drag to rearrange, positions persist */}
+      <div className="ds-icons" ref={iconsRef}>
         {ITEMS.map((it, i) => (
           <button
             key={it.name}
-            className={`ds-icon ${i === focus ? "on" : ""}`}
-            style={{ animationDelay: `${0.05 + i * 0.045}s` }}
-            onClick={() => setFocus(i)}
+            className={`ds-icon ${i === focus ? "on" : ""} ${dragIdx === i ? "dragging" : ""}`}
+            style={{
+              animationDelay: `${0.05 + i * 0.045}s`,
+              ...(pos[i] ? { position: "absolute", left: pos[i].x, top: pos[i].y } : null),
+            }}
+            onPointerDown={onIconDown(i)}
+            onPointerMove={onIconMove}
+            onPointerUp={onIconUp}
+            onClick={() => {
+              if (justDragged.current) {
+                justDragged.current = false;
+                return;
+              }
+              setFocus(i);
+            }}
             onDoubleClick={() => activate(i)}
             onContextMenu={(e) => {
               e.preventDefault();
@@ -179,8 +261,9 @@ export function Desktop({ onLaunch, onDevice, onAbout }: DeviceProps) {
               <p key={i}>{s}</p>
             ))}
             <p className="ds-note">
-              11 interfaces, 1 archive. Double-click an icon or press Enter. The taskbar start menu
-              switches between six selector consoles; keys 1-6 work anywhere.
+              11 interfaces, 1 archive. Double-click an icon or press Enter. Drag icons to
+              rearrange the desktop, it keeps the layout. The taskbar start menu switches between
+              six selector consoles; keys 1-6 work anywhere.
             </p>
           </div>
         </div>

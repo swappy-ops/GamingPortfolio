@@ -1,7 +1,7 @@
 ﻿import { useState } from "react";
 import { GAMES } from "../../games/registry";
 import { PERSONAL, PROJECTS, WRITING, DISCIPLINES, SOURCE_OF_TRUTH } from "../../data/portfolio";
-import { AURA, GameArt } from "../icons";
+import { AURA, GameIcon } from "../icons";
 import { move, useGameKeys } from "../../components/keys";
 import type { DeviceProps } from "../types";
 
@@ -102,7 +102,7 @@ export function Xbox({ onLaunch }: DeviceProps) {
                   onClick={() => onLaunch(g.id, "blade")}
                 >
                   <i className="xb-tile-art">
-                    <GameArt id={g.id} style={{ ["--s" as never]: 0.85 }} />
+                    <GameIcon id={g.id} style={{ ["--s" as never]: 0.82 }} />
                   </i>
                   <span>{g.name}</span>
                 </button>
@@ -157,7 +157,7 @@ export function Xbox({ onLaunch }: DeviceProps) {
         <aside className="xb-detail" key={game.id}>
           <div className="xb-flip">
             <i className="xb-flip-front" style={{ ["--aura" as never]: AURA[game.id] }}>
-              <GameArt id={game.id} style={{ ["--s" as never]: 2 }} />
+              <GameIcon id={game.id} style={{ ["--s" as never]: 1.75 }} />
             </i>
             <i className="xb-flip-back">
               <b>{game.name}</b>
